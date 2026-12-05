@@ -16,8 +16,27 @@ jobs:
       matrix:
         # 20 is the minimum in package.json "engines"; 24 is what the Docker image runs.
         node: [20, 24]
+    # PostgreSQL for the integration tests (tests/integration). They create their own databases
+    # in it. Throw-away credentials, only reachable inside this job.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: pcx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d pcx"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       NUXT_TELEMETRY_DISABLED: 1
+      NUXT_DATABASE_URL: postgres://ci:ci@localhost:5432/pcx
+      # No NUXT_LEGACY_* settings: the real legacy folders are not in the repository, so the
+      # all-products reproduction test is skipped here (it also checks CI=true).
     steps:
       - uses: actions/checkout@v4
 

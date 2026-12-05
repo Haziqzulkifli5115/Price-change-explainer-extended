@@ -32,7 +32,7 @@ export default defineNuxtConfig({
     strict: true,
     // Also type-check the command-line scripts and the tests (plain Node, no auto-imports).
     nodeTsConfig: {
-      include: ['../scripts/**/*.ts', '../tests/**/*.ts', '../vitest.config.ts', '../drizzle.config.ts'],
+      include: ['../scripts/**/*.ts', '../sample_data/**/*.ts', '../tests/**/*.ts', '../vitest.config.ts', '../drizzle.config.ts'],
     },
   },
 })

@@ -3,3 +3,6 @@
 *.ico binary
 *.png binary
 *.xlsx binary
+
+# The sample SAP exports keep the legacy CRLF line endings byte for byte (same format as the real files).
+sample_data/sap_exports/** -text

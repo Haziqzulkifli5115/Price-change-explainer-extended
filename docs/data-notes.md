@@ -227,10 +227,17 @@ For costing date **D** (01.12.2026 in the export):
 1. For each component, take **every vendor's** price condition valid on D (`Valid from <= D <= Valid to`).
 2. Convert each to MYR per base unit: `price x rate(Crcy, D) / Per`, where `rate` is the TCURR type-M rate with the **latest valid-from on or before D**. For D = 01.12.2026 that is the **01.10.2026** rate: USD 4.28, EUR 5.02, CNY 0.60.
 3. **Unit cost** = simple (unweighted) **average** across those vendors, rounded to **5 decimals**.
-4. **Value** = Qty x average, rounded to **4 decimals**. Three lines (item 100036, unit 0.93595, value 0.9359) show the value is taken from the *unrounded* average.
+4. **Value** = Qty x **unit cost** (the rounded 5-decimal one), rounded to **4 decimals**. *Corrected 2026-12-05
+   while building the re-costing engine:* an exact tie (the product ends in 5 at the 5th decimal) goes the way
+   binary floating point stores it, because that is how the legacy values were produced. `1 x 0.93595` is stored as
+   0.935949999..., giving **0.9359** (item 100036, which earlier looked like "value from the unrounded average"), but
+   `1 x 1.76645` is stored as 1.766450000...1, giving **1.7665** (item 100037), and `12 x 0.02035` gives 0.2442 (item
+   100043, FY2025). This rule reproduces **428 of 428** line values (214 SAP + 214 FY2025). "Unrounded average"
+   gets only 397 and plain half-up on the unit cost 410. `server/costing/cost-bom.ts` (`lineValue`) calculates in
+   decimal.js and uses the binary product only to decide such a tie.
 5. **Material cost** = sum of the values. No labour, overhead or scrap.
 
-Rounding is half-up. Use `decimal.js` at every step, never floats.
+Rounding is half-up (with the tie rule in step 4). Use `decimal.js` at every step, never floats for money.
 
 **Worked example (100005 SILICONE SEAL RING):**
 - ANGGUN MYR 0.7637/1 gives 0.7637 MYR.

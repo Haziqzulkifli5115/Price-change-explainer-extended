@@ -21,7 +21,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
-    "db:check": "drizzle-kit check"
+    "db:check": "drizzle-kit check",
+    "cost": "tsx scripts/cost.ts",
+    "make-sample": "tsx sample_data/make_sample.ts"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",
