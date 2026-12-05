@@ -1,0 +1,43 @@
+# --- Secrets (SUBMISSION.md section 2, GITHUB_GUIDE.md section 1) ---
+.env
+.env.*
+!.env.example
+*.key
+
+# --- Python (required by the course checklist) ---
+.venv/
+__pycache__/
+.pytest_cache/
+
+# --- Node / Nuxt build output ---
+node_modules/
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
+build/
+dist/
+coverage/
+
+# --- Installers and local databases ---
+*.exe
+*.sqlite
+*.db
+backups/
+
+# --- Legacy system data and image: never commit ---
+exports/
+company_files/
+legacy-sap-image.tar
+
+# --- Logs (the curated AI run log in logs/ is added deliberately later) ---
+*.log
+
+# --- Editors / OS ---
+.DS_Store
+.idea/
+.fleet/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db

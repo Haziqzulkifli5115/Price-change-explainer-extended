@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository and in checkouts (Docker, CI and shell files need LF).
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.xlsx binary
