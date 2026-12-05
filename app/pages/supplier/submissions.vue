@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { FLAG_LABELS, formatChange, formatPrice } from '#shared/pricing'
-import { REASON_MAX, STATUS_LABELS } from '#shared/submission'
+import { REASON_MAX } from '#shared/submission'
+import { STAGE_COLORS, STAGE_LABELS } from '#shared/review'
 import { formatDate, formatMalaysiaDateTime } from '#shared/time'
-import type { SubmissionStatus, SubmissionView } from '#shared/supplier-api'
+import type { SubmissionView } from '#shared/supplier-api'
 
 definePageMeta({ roles: ['supplier'] })
 useHead({ title: 'My submissions' })
@@ -10,13 +11,6 @@ useHead({ title: 'My submissions' })
 const toast = useToast()
 const { data, status, error, refresh } = await useFetch<SubmissionView[]>('/api/supplier/submissions', { default: () => [] })
 const rows = computed(() => data.value ?? [])
-
-const STATUS_COLOR: Record<SubmissionStatus, 'warning' | 'success' | 'error' | 'neutral'> = {
-  pending: 'warning',
-  approved: 'success',
-  rejected: 'error',
-  withdrawn: 'neutral',
-}
 
 // ---- withdraw with a confirmation step ---------------------------------------------------------
 const pending = ref<SubmissionView | null>(null)
@@ -58,7 +52,7 @@ async function withdraw() {
           My submissions
         </h1>
         <p class="text-sm text-muted">
-          Every price you submitted, newest first. Times are Malaysia time.
+          Every price you submitted, newest first. Times are Malaysia time. An approved price takes effect at 00:00 Malaysia time on its date; a rejected one shows the item manager's reason.
         </p>
       </div>
       <UButton class="ml-auto" to="/supplier/submit" icon="i-lucide-plus">
@@ -105,7 +99,7 @@ async function withdraw() {
               Reason
             </th>
             <th scope="col" class="px-3 py-2">
-              Review reason
+              Item manager's reason
             </th>
             <th scope="col" class="px-3 py-2">
               <span class="sr-only">Action</span>
@@ -115,9 +109,10 @@ async function withdraw() {
         <tbody>
           <tr v-for="s in rows" :key="s.id" class="border-t border-default align-top">
             <td class="px-3 py-2">
-              <UBadge :color="STATUS_COLOR[s.status]" variant="subtle">
-                {{ STATUS_LABELS[s.status] }}
+              <UBadge :color="STAGE_COLORS[s.stage]" variant="subtle">
+                {{ STAGE_LABELS[s.stage] }}
               </UBadge>
+              <span v-if="s.effect" class="mt-1 block text-xs">{{ s.effect }}</span>
             </td>
             <td class="whitespace-nowrap px-3 py-2">
               {{ formatMalaysiaDateTime(s.submittedAt) }}

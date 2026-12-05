@@ -24,6 +24,12 @@ export type AuditAction =
   | 'demo_accounts_seeded'
   | 'submission_created'
   | 'submission_withdrawn'
+  | 'submission_approved'
+  | 'submission_rejected'
+  | 'price_changed'
+  | 'sap_export_created'
+  | 'sap_export_downloaded'
+  | 'sap_reconciled'
 
 export interface AuditEntry {
   action: AuditAction

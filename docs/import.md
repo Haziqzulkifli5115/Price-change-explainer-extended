@@ -40,14 +40,20 @@ Exit code 0 = success, 1 = failed (previous data unchanged), 2 = imported but a 
 4. **Cross-check, SAP wins** (`reconcile.ts`): the costing price is always the SAP condition. The
    Excel digits are used only to restore the 4-decimal price when they round to the SAP value.
    Every disagreement is an `import_issues` row.
-5. **Write in one transaction:** delete and refill all mirror tables, insert the issues, mark the
-   run `succeeded`. Any error rolls everything back and marks the run `failed`.
+5. **Write in one transaction:** delete and refill all mirror tables, check SAP against our approved
+   prices (step 5a), insert the issues, mark the run `succeeded`. Any error rolls everything back and
+   marks the run `failed`.
+   - 5a. **Is SAP up to date?** (`server/review/sap-sync.ts`): every approved price that was exported
+     for SAP and is not yet confirmed is looked up in the new SAP conditions. A match confirms it; a
+     different price, or still missing 7 days after the export, is a `sap_not_updated` issue. See
+     [review.md](review.md#keeping-sap-in-step-reconcile-after-every-import).
 6. **Report:** `docs/import-report.md` lists every issue with file, sheet and row.
 
 ## Issue types
 
 | Type | Meaning |
 | --- | --- |
+| `sap_not_updated` | An approved price we exported is shown differently in SAP, or still missing 7 days after the export |
 | `excel_sap_price_mismatch` | Excel row with the same item, vendor and date as a SAP condition, but its price does not round to the SAP price (typo) |
 | `excel_change_not_in_sap` | Excel price change up to the costing date that was never entered in SAP |
 | `unknown_supplier` | Supplier name that matches no SAP vendor (kept, with a synthetic vendor key `NEW000000n`) |

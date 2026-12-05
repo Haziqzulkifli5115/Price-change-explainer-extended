@@ -15,14 +15,15 @@ import { latestPrice, sapPriceUnit, supplierItems, type SapConditionInput, type 
 import { evaluateSubmission, FLAG_LABELS, formatChange, formatPrice, type Flag, type FxRate } from '../../shared/pricing'
 import type { SubmissionInput } from '../../shared/submission'
 import type { SubmissionView, SupplierItem } from '../../shared/supplier-api'
-import { formatDate } from '../../shared/time'
+import { formatDate, malaysiaToday } from '../../shared/time'
+import { effectLabel, submissionStage } from '../../shared/review'
 
 export interface SupplierActor {
   userId: string
   lifnr: string
 }
 
-const fail = (statusCode: number, message: string, data?: unknown) => createError({
+export const fail = (statusCode: number, message: string, data?: unknown) => createError({
   statusCode,
   statusMessage: ({ 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found', 409: 'Conflict' } as Record<number, string>)[statusCode] ?? 'Error',
   message,
@@ -61,6 +62,7 @@ export async function loadPricingData(db: DbOrTx, lifnr: string): Promise<Pricin
     price: submissions.price,
     priceUnit: submissions.priceUnit,
     status: submissions.status,
+    reviewedAt: submissions.reviewedAt,
   }).from(submissions)
     .where(and(eq(submissions.supplierLifnr, lifnr), eq(submissions.status, 'approved')))
     .orderBy(asc(submissions.reviewedAt))
@@ -101,7 +103,8 @@ export async function listSupplierItems(db: DbOrTx, lifnr: string, today: string
 
 // ---- views -------------------------------------------------------------------------------------
 
-function view(s: Submission, description: string | null = null): SubmissionView {
+/** What the pages see of a submission. `today` (Malaysia) decides "takes effect" vs "in effect". */
+export function view(s: Submission, description: string | null = null, today = malaysiaToday(), replacedBy: string | null = null): SubmissionView {
   return {
     id: s.id,
     item: s.item,
@@ -122,11 +125,15 @@ function view(s: Submission, description: string | null = null): SubmissionView 
     flags: s.flagReasons as Flag[],
     reviewedAt: s.reviewedAt?.toISOString() ?? null,
     reviewReason: s.reviewReason,
+    stage: submissionStage(s),
+    effect: effectLabel({ status: s.status, effectiveDate: s.effectiveDate, replacedBy }, today),
+    exportedBatchId: s.exportedBatchId,
+    sapConfirmedAt: s.sapConfirmedAt?.toISOString() ?? null,
   }
 }
 
 /** What the audit log records of a submission. */
-function auditValue(s: Submission) {
+export function auditValue(s: Submission) {
   return {
     supplierLifnr: s.supplierLifnr,
     item: s.item,
@@ -157,7 +164,7 @@ export async function listSubmissions(db: DbOrTx, lifnr: string): Promise<Submis
 // ---- create ------------------------------------------------------------------------------------
 
 /** The PostgreSQL error inside a (possibly wrapped) driver error. */
-function pgError(err: unknown): { code?: string, constraint?: string } | null {
+export function pgError(err: unknown): { code?: string, constraint?: string } | null {
   let e = err as { code?: unknown, constraint?: string, cause?: unknown } | undefined
   for (let i = 0; e && i < 5; i++) {
     if (typeof e.code === 'string') return { code: e.code, constraint: e.constraint }
@@ -285,7 +292,7 @@ function newSubmissionNotice(s: Submission, vendorName: string) {
 
 // ---- withdraw ----------------------------------------------------------------------------------
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Withdraws the supplier's OWN pending submission. Someone else's, or no such id: 404. */
 export async function withdrawSubmission(db: DbOrTx, actor: SupplierActor, id: string, reason: string | undefined, event: H3Event | null = null) {

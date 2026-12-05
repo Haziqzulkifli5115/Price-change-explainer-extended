@@ -1,5 +1,6 @@
 // The shapes the supplier API returns (server/submissions/service.ts builds them; the pages read them).
 import type { Flag, FxRate, LatestPrice } from './pricing'
+import type { Stage } from './review'
 
 export type SubmissionStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn'
 
@@ -39,5 +40,12 @@ export interface SubmissionView {
   flagged: boolean
   flags: Flag[]
   reviewedAt: string | null
+  /** Rejection reason (shown to the supplier). */
   reviewReason: string | null
+  /** Pending -> Approved -> Exported to SAP -> Confirmed in SAP (or Rejected / Withdrawn). */
+  stage: Stage
+  /** "Takes effect 01.01.2027" / "In effect since 01.01.2027" for an approved price, else null. */
+  effect: string | null
+  exportedBatchId: string | null
+  sapConfirmedAt: string | null
 }

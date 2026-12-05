@@ -10,9 +10,17 @@ const NAV: Record<Role, { label: string, to: string }[]> = {
     { label: 'Submit a price', to: '/supplier/submit' },
     { label: 'My submissions', to: '/supplier/submissions' },
   ],
-  item_manager: [{ label: 'Review', to: ROLE_HOME.item_manager }],
+  item_manager: [
+    { label: 'Approval queue', to: ROLE_HOME.item_manager },
+    { label: 'Decided', to: '/review/history' },
+    { label: 'SAP exports', to: '/review/exports' },
+    { label: 'Import issues', to: '/review/issues' },
+  ],
   procurement: [{ label: 'Procurement', to: ROLE_HOME.procurement }],
-  admin: [{ label: 'Users', to: ROLE_HOME.admin }],
+  admin: [
+    { label: 'Users', to: ROLE_HOME.admin },
+    { label: 'Audit log', to: '/admin/audit' },
+  ],
 }
 const links = computed(() => (user.value?.role ? NAV[user.value.role] : []))
 
@@ -50,6 +58,7 @@ async function signOut() {
           </NuxtLink>
         </nav>
         <div class="ml-auto flex items-center gap-3 text-sm">
+          <NotificationBell />
           <span v-if="me">
             <span class="font-medium">{{ me.displayName }}</span>
             <span class="text-muted"> · {{ ROLE_LABELS[me.role] }}</span>

@@ -42,7 +42,7 @@ export function buildReport(r: ReportInput): string {
   for (const [t, n] of Object.entries(counts).sort()) lines.push(`| ${t} | ${n} |`)
   lines.push(`| **Total** | **${r.issues.length}** |`, '')
 
-  const order = ['excel_sap_price_mismatch', 'excel_change_not_in_sap', 'unknown_supplier', 'unknown_item', 'pending_reply', 'unparseable_value', 'remark_contradicts_change']
+  const order = ['sap_not_updated', 'excel_sap_price_mismatch', 'excel_change_not_in_sap', 'unknown_supplier', 'unknown_item', 'pending_reply', 'unparseable_value', 'remark_contradicts_change']
   for (const type of order) {
     const list = r.issues.filter(i => i.type === type)
     if (!list.length) continue

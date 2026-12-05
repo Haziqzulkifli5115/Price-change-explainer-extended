@@ -9,6 +9,8 @@
 //   3. map supplier names to SAP vendors, fill missing price units from SAP, label remarks
 //   4. cross-check Excel against SAP ("SAP wins"); every disagreement becomes an issue
 //   5. write everything in one transaction, then write docs/import-report.md
+//   6. in the same transaction: check exported approved prices against the new SAP conditions
+//      (server/review/sap-sync.ts); matches are confirmed, the rest become sap_not_updated issues
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import ExcelJS from 'exceljs'
@@ -33,6 +35,7 @@ import {
 import { buildReport, issueCounts } from './report'
 import type { Issue } from './types'
 import { toNumeric } from './values'
+import { reconcileSapAfterImport, type SapSyncResult } from '../review/sap-sync'
 
 export interface RunImportOptions {
   db: Db
@@ -41,6 +44,8 @@ export interface RunImportOptions {
   /** Where to write the Markdown report; null to skip. */
   reportPath?: string | null
   log?: (msg: string, fields?: Record<string, unknown>) => void
+  /** The clock for the SAP reconcile step (tests). */
+  now?: Date
 }
 
 export interface ImportResult {
@@ -50,6 +55,7 @@ export interface ImportResult {
   issueCounts: Record<string, number>
   checks: string[]
   reportWritten: string | null
+  sapSync: SapSyncResult
 }
 
 const CSV_TXT = ['.csv', '.txt']
@@ -177,6 +183,11 @@ export async function readLegacyData(exportsDir: string, companyDir: string) {
   return { files, ignored: found.ignored, costingDate, vendors, materials, fx, bom, costed, resolved: resolvedPrices.resolved, conditionsFile, priceRows, oldBoms, issues, checks }
 }
 
+function sapSyncCheck(r: SapSyncResult): string {
+  if (r.checked === 0) return 'SAP update check: no exported approved prices waiting for confirmation'
+  return `SAP update check: ${r.checked} exported approved prices checked; ${r.confirmed.length} confirmed in SAP, ${r.waiting.length} still waiting (under 7 days), ${r.issues.length} not updated (see sap_not_updated)`
+}
+
 function check(ok: boolean, text: string): string {
   return `${ok ? 'OK' : 'FAILED'}: ${text}`
 }
@@ -229,7 +240,8 @@ export async function runImport(opts: RunImportOptions): Promise<ImportResult> {
       }))),
     }
     const rowCounts = Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, v.length]))
-    const counts = issueCounts(data.issues)
+    const issues: Issue[] = [...data.issues]
+    let sapSync: SapSyncResult = { checked: 0, confirmed: [], waiting: [], issues: [] }
 
     await opts.db.transaction(async (tx) => {
       // Replace the mirror: delete everything, then insert the fresh copy.
@@ -247,8 +259,14 @@ export async function runImport(opts: RunImportOptions): Promise<ImportResult> {
       for (const c of chunks(rows.oldBomHeaders)) await tx.insert(s.oldBomHeaders).values(c)
       for (const c of chunks(rows.oldBomLines)) await tx.insert(s.oldBomLines).values(c)
       for (const c of chunks(rows.oldBomSupplierPrices)) await tx.insert(s.oldBomSupplierPrices).values(c)
-      for (const c of chunks(data.issues)) {
-        await tx.insert(s.importIssues).values(c.map(i => ({ runId, ...i, item: i.item ?? null, vendor: i.vendor ?? null, sourceFile: i.sourceFile ?? null, sourceSheet: i.sourceSheet ?? null, sourceRow: i.sourceRow ?? null })))
+      // Keeping SAP in step: approved prices we exported, looked up in the SAP data just imported.
+      const sync = await reconcileSapAfterImport(tx, runId, rows.priceConditions.map(c => ({
+        vendor: c.vendor, material: c.material, validFrom: c.validFrom, currency: c.currency, priceUnit: c.priceUnit, sapPrice2dp: c.sapPrice2dp,
+      })), opts.now ?? new Date())
+      sapSync = sync.result
+      issues.push(...sync.issues)
+      for (const c of chunks(issues)) {
+        await tx.insert(s.importIssues).values(c.map(i => ({ runId, ...i, item: i.item ?? null, vendor: i.vendor ?? null, sourceFile: i.sourceFile ?? null, sourceSheet: i.sourceSheet ?? null, sourceRow: i.sourceRow ?? null, submissionId: i.submissionId ?? null })))
       }
       await tx.update(s.importRuns).set({
         status: 'succeeded',
@@ -256,13 +274,15 @@ export async function runImport(opts: RunImportOptions): Promise<ImportResult> {
         costingDate: data.costingDate,
         fileHashes: Object.fromEntries(data.files.map(f => [f.ref, f.sha256])),
         rowCounts,
-        issueCounts: counts,
+        issueCounts: issueCounts(issues),
       }).where(eq(s.importRuns.id, runId))
     })
+    const counts = issueCounts(issues)
+    const checks = [...data.checks, sapSyncCheck(sapSync)]
 
     let reportWritten: string | null = null
     if (opts.reportPath) {
-      const md = buildReport({ runId, startedAt: run!.startedAt, costingDate: data.costingDate, files: data.files, ignoredFiles: data.ignored, rowCounts, issues: data.issues, checks: data.checks })
+      const md = buildReport({ runId, startedAt: run!.startedAt, costingDate: data.costingDate, files: data.files, ignoredFiles: data.ignored, rowCounts, issues, checks })
       try {
         await mkdir(dirname(opts.reportPath), { recursive: true })
         await writeFile(opts.reportPath, md, 'utf8')
@@ -273,7 +293,7 @@ export async function runImport(opts: RunImportOptions): Promise<ImportResult> {
         log('report not written', { path: opts.reportPath, err: err instanceof Error ? err.message : String(err) })
       }
     }
-    return { runId, costingDate: data.costingDate, rowCounts, issueCounts: counts, checks: data.checks, reportWritten }
+    return { runId, costingDate: data.costingDate, rowCounts, issueCounts: counts, checks, reportWritten, sapSync }
   }
   catch (err) {
     const message = shortError(err)

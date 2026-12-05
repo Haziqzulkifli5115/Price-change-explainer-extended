@@ -12,6 +12,10 @@ JSON server log and the `X-Request-Id` response header).
 | `admin_bootstrapped`, `demo_accounts_seeded` | `npm run create-admin`, `npm run seed:demo` (actor role `system`) |
 | `submission_created` | A supplier submits a price: the new submission (price, currency, unit, date, the price it replaces, change, flags) as new value, the supplier's reason as reason |
 | `submission_withdrawn` | A supplier withdraws a pending price: status before and after, optional reason |
+| `submission_approved`, `submission_rejected` | An item manager decides: the submission before, the decision after (recomputed previous price, change, flags, re-check differences); reason = the note / the rejection reason |
+| `price_changed` | With every approval: entity `price` `<vendor>/<item>`, old = the price in force it replaces, new = the new price and effective date; reason = the supplier's reason |
+| `sap_export_created`, `sap_export_downloaded` | An SAP export batch is created (file name, rows, SHA-256, submission ids) or downloaded again |
+| `sap_reconciled` | Each import: which exported prices SAP confirmed, which still wait, which are not updated (actor role `system`) |
 
 **Written in one place**: `server/utils/audit.ts` (`writeAudit`). It drops any field whose name looks
 like a password, hash, token, secret, cookie or session, at any depth, so these never reach the log.
@@ -48,6 +52,8 @@ migrations with the owner's URL (for example `npm run import` or a one-off start
 with the restricted user.
 
 ## Reading it
+
+Administrators: **/admin/audit**, a read-only, filterable view (action, role, entity, dates; 50 per page).
 
 ```powershell
 docker compose exec db psql -U app_user -d price_explainer -c "select at, actor_role, action, entity_id, reason, new_value from audit_log order by id desc limit 20"

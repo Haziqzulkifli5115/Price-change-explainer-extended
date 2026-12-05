@@ -24,6 +24,8 @@ export interface SubmissionPriceInput {
   price: string
   priceUnit: number
   status: string
+  /** When it was approved; decides between two approved prices with the same effective date. */
+  reviewedAt?: Date | string | null
 }
 
 /**
@@ -39,8 +41,12 @@ export function supplierItems(vendor: string, conditions: SapConditionInput[]): 
  * recent of
  *  (a) the SAP condition valid on that date (valid_from <= asOf <= valid_to), and
  *  (b) APPROVED submissions effective on or before that date.
- * "Most recent" = the latest start date; on the same date an approved submission wins (it was
- * approved after SAP's price was set). Returns null when there is neither.
+ * "Most recent" = the latest start date. Ties on the same start date:
+ *  - an approved submission beats the SAP condition (it was approved after SAP's price was set);
+ *  - between two approved submissions, the one APPROVED LAST wins (reviewedAt; when that is
+ *    missing, the one listed later).
+ * So an approved price becomes the price in force from 00:00 Malaysia time on its effective date,
+ * and not a day earlier. Returns null when there is neither.
  */
 export function latestPrice(
   item: string,
@@ -56,15 +62,49 @@ export function latestPrice(
       best = { price: c.fullPrice, currency: c.currency, priceUnit: c.priceUnit, validSince: c.validFrom, source: 'sap_condition', ref: String(c.id) }
     }
   }
+  let bestApprovedAt: number | null = null
   for (const s of submissions) {
     if (s.status !== 'approved' || s.supplierLifnr !== vendor || s.item !== item || s.effectiveDate > asOf) continue
-    // Newer date wins; on the same date a submission beats SAP; between two approved submissions
-    // on the same date the later-listed (callers sort by approval time) wins.
-    if (!best || s.effectiveDate >= best.validSince) {
+    const approvedAt = s.reviewedAt ? new Date(s.reviewedAt).getTime() : null
+    const wins = !best
+      || s.effectiveDate > best.validSince
+      || (s.effectiveDate === best.validSince && (best.source === 'sap_condition' || approvedLater(approvedAt, bestApprovedAt)))
+    if (wins) {
       best = { price: s.price, currency: s.currency, priceUnit: s.priceUnit, validSince: s.effectiveDate, source: 'submission', ref: s.id }
+      bestApprovedAt = approvedAt
     }
   }
   return best
+}
+
+/** Same effective date: the later approval wins; without times, the later-listed one. */
+function approvedLater(candidate: number | null, current: number | null): boolean {
+  if (candidate === null || current === null) return true
+  return candidate >= current
+}
+
+/**
+ * Approved submissions that are NOT the price in force for their own date because another approved
+ * submission for the same supplier, item and effective date was approved later. Map: loser id ->
+ * winner id. Such a price is never exported to SAP and never checked against it.
+ */
+export function supersededSubmissions(approved: SubmissionPriceInput[]): Map<string, string> {
+  const winners = new Map<string, SubmissionPriceInput>()
+  for (const s of approved) {
+    if (s.status !== 'approved') continue
+    const key = `${s.supplierLifnr}|${s.item}|${s.effectiveDate}`
+    const w = winners.get(key)
+    const t = s.reviewedAt ? new Date(s.reviewedAt).getTime() : null
+    const wt = w?.reviewedAt ? new Date(w.reviewedAt).getTime() : null
+    if (!w || approvedLater(t, wt)) winners.set(key, s)
+  }
+  const out = new Map<string, string>()
+  for (const s of approved) {
+    if (s.status !== 'approved') continue
+    const w = winners.get(`${s.supplierLifnr}|${s.item}|${s.effectiveDate}`)!
+    if (w.id !== s.id) out.set(s.id, w.id)
+  }
+  return out
 }
 
 /**

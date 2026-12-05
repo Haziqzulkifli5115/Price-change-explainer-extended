@@ -1,8 +1,8 @@
 # Supplier price submissions
 
 A supplier signs in, sees the items it supplies with the price in force, and submits a new price
-with a reason. The item manager reviews it (approve / reject comes next). This page explains the
-rules. Dates follow [time-zones.md](time-zones.md).
+with a reason. The item manager approves or rejects it ([review.md](review.md)). This page explains
+the supplier-side rules. Dates follow [time-zones.md](time-zones.md).
 
 ## What a supplier supplies
 
@@ -21,8 +21,9 @@ For an item, supplier and date D, the most recent of:
 1. the SAP condition valid on D, and
 2. APPROVED submissions effective on or before D.
 
-The one that started last wins; on the same start date an approved submission wins. Pending,
-rejected and withdrawn submissions never count, nor does an approved one that starts after D.
+The one that started last wins; on the same start date an approved submission wins, and between two
+approved submissions for the same date the one **approved last** wins. Pending, rejected and withdrawn
+submissions never count, nor does an approved one that starts after D.
 Code: `server/pricing/latest-price.ts` (pure functions).
 
 ## What is stored for a submission
@@ -68,9 +69,14 @@ effective date, reason, and:
 
 ## History is kept
 
-Submissions are **never deleted** and only their status fields change (`status`, `reviewed_by`,
-`reviewed_at`, `review_reason`), and only while pending: pending -> approved / rejected / withdrawn.
-Triggers in migration 0003 refuse anything else, including `TRUNCATE`.
+Submissions are **never deleted**. Only the decision fields change (`status`, `reviewed_by`,
+`reviewed_at`, `review_reason`, `decision_note`, `approved_*`), and only while pending: pending ->
+approved / rejected / withdrawn. After approval only the SAP fields can be set, each once
+(`exported_batch_id`, then `sap_confirmed_at` / `sap_confirmed_run_id`). Triggers in migrations 0003
+and 0004 refuse anything else, including `TRUNCATE`.
+
+Stages shown everywhere: Pending -> Approved -> Exported to SAP -> Confirmed in SAP (or Rejected /
+Withdrawn). The supplier sees the stage, "takes effect" / "in effect", and a rejection's reason.
 
 ## Audit log and notifications
 
@@ -81,7 +87,8 @@ In the same transaction as the submission:
   "[Flagged] New price for item 100016 from …", and a body with the item, new and old price, change,
   flags and reason. Notifications never contain passwords, tokens or links with secrets.
 
-Withdrawing writes `submission_withdrawn`.
+Withdrawing writes `submission_withdrawn`. Decisions write `submission_approved` / `submission_rejected`
+and `price_changed`, and notify the supplier ([review.md](review.md)).
 
 ## API (supplier role only)
 

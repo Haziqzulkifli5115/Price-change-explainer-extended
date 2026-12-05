@@ -120,19 +120,51 @@ export const submissions = pgTable('submissions', {
   flagReasons: text('flag_reasons').array().notNull(),
   reviewedBy: uuid('reviewed_by').references(() => users.id),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  // Rejection reason (shown to the supplier); null for an approval.
   reviewReason: text('review_reason'),
+  // The item manager's note on an approval (internal; required when the submission is flagged).
+  decisionNote: text('decision_note'),
+  // The price in force RECOMPUTED at approval time (it can differ from the snapshot above when
+  // another price was approved in between), with the change and flags recomputed against it.
+  approvedPreviousPrice: price('approved_previous_price'),
+  approvedPreviousCurrency: text('approved_previous_currency'),
+  approvedPreviousPriceUnit: integer('approved_previous_price_unit'),
+  approvedPreviousSource: text('approved_previous_source', { enum: ['sap_condition', 'submission'] }),
+  approvedPreviousRef: text('approved_previous_ref'),
+  approvedPreviousValidSince: day('approved_previous_valid_since'),
+  approvedChangePct: numeric('approved_change_pct'),
+  approvedFlagReasons: text('approved_flag_reasons').array(),
+  // SAP hand-over: the export batch it was put in, and the import run that found it in SAP.
+  // Each can be set once, only on an approved submission (trigger in migration 0004).
+  exportedBatchId: uuid('exported_batch_id').references(() => sapExportBatches.id),
+  sapConfirmedAt: timestamp('sap_confirmed_at', { withTimezone: true }),
+  sapConfirmedRunId: integer('sap_confirmed_run_id').references(() => importRuns.id),
 }, t => [
   uniqueIndex('submissions_idempotency_key_unique').on(t.idempotencyKey),
   // A supplier can have only one PENDING submission per item and effective date.
   uniqueIndex('submissions_one_pending').on(t.supplierLifnr, t.item, t.effectiveDate).where(sql`status = 'pending'`),
   index('submissions_supplier_idx').on(t.supplierLifnr, t.submittedAt),
   index('submissions_item_idx').on(t.item, t.supplierLifnr, t.status),
+  index('submissions_export_idx').on(t.exportedBatchId).where(sql`exported_batch_id is not null`),
   check('submissions_currency_check', sql`${t.currency} in ('MYR', 'USD', 'EUR', 'CNY')`),
   check('submissions_price_unit_check', sql`${t.priceUnit} in (1, 100, 1000)`),
   check('submissions_price_check', sql`${t.price} > 0`),
   check('submissions_reason_check', sql`char_length(${t.reason}) between 10 and 500`),
 ])
 export type Submission = typeof submissions.$inferSelect
+
+// A file of approved prices for the item manager to enter in SAP (ME11/ME12). The exact bytes are
+// kept so a re-download is identical (same SHA-256). Rows are never changed or deleted (migration 0004).
+export const sapExportBatches = pgTable('sap_export_batches', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  createdBy: uuid('created_by').notNull().references(() => users.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  rowCount: integer('row_count').notNull(),
+  fileSha256: text('file_sha256').notNull(),
+  fileName: text('file_name').notNull(),
+  content: text('content').notNull(),
+})
+export type SapExportBatch = typeof sapExportBatches.$inferSelect
 
 // Simulated email outbox: what would be emailed is written here instead. Never holds a secret.
 export const notifications = pgTable('notifications', {
@@ -146,8 +178,17 @@ export const notifications = pgTable('notifications', {
 }, t => [
   check('notifications_recipient_check', sql`${t.toRole} is not null or ${t.toUserId} is not null`),
   index('notifications_role_idx').on(t.toRole, t.createdAt),
+  index('notifications_user_idx').on(t.toUserId, t.createdAt),
 ])
 export type Notification = typeof notifications.$inferSelect
+
+// Who has read which notification (a role notification goes to everyone with that role, so the
+// read state is per person, not on the notification).
+export const notificationReads = pgTable('notification_reads', {
+  notificationId: uuid('notification_id').notNull().references(() => notifications.id),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  readAt: timestamp('read_at', { withTimezone: true }).notNull().defaultNow(),
+}, t => [primaryKey({ columns: [t.notificationId, t.userId] })])
 
 // ---------------------------------------------------------------------------
 // Legacy mirror: a read-only copy of the SAP exports and company Excel files.
@@ -315,6 +356,7 @@ export const importIssueType = [
   'pending_reply',
   'unparseable_value',
   'remark_contradicts_change',
+  'sap_not_updated',
 ] as const
 export type ImportIssueType = (typeof importIssueType)[number]
 
@@ -329,4 +371,6 @@ export const importIssues = pgTable('import_issues', {
   sourceFile: text('source_file'),
   sourceSheet: text('source_sheet'),
   sourceRow: integer('source_row'),
-})
+  // For sap_not_updated: the approved submission that SAP does not show yet.
+  submissionId: uuid('submission_id'),
+}, t => [index('import_issues_run_idx').on(t.runId, t.type)])

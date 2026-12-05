@@ -10,4 +10,6 @@ export interface Issue {
   sourceFile?: string | null
   sourceSheet?: string | null
   sourceRow?: number | null
+  /** sap_not_updated only: the approved submission SAP does not show. */
+  submissionId?: string | null
 }
