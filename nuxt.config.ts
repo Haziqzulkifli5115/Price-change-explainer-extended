@@ -32,7 +32,8 @@ export default defineNuxtConfig({
     public: {},
   },
 
-  // @nuxt/ui: no web fonts and no icons fetched from the internet (privacy, offline installer).
+  // @nuxt/ui: no web fonts, and icons only from the installed @iconify-json/lucide set, served by
+  // this app (/api/_nuxt_icon); never fetched from the Iconify API (privacy, offline installer).
   ui: { fonts: false },
   icon: { fallbackToApi: false },
 
