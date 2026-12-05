@@ -2,9 +2,10 @@
 //  1. Refuses to start in production without a session secret of at least 32 characters
 //     (NUXT_APP_SECRET; the session cookie is sealed and encrypted with a key derived from it).
 //  2. Session cookie flags: httpOnly, sameSite strict, secure from NUXT_COOKIE_SECURE.
-//  3. Connects the session contract (server/utils/session.ts) to nuxt-auth-utils.
+//  3. Copies the request settings (proxy trust, large-change limit) into server/utils/settings.ts.
+//  4. Connects the session contract (server/utils/session.ts) to nuxt-auth-utils.
 import { setSessionApi, type SessionUser } from '../utils/session'
-import { settings } from '../utils/settings'
+import { parseLargeChangePct, settings } from '../utils/settings'
 import { logger } from '../utils/logger'
 
 export default defineNitroPlugin(() => {
@@ -24,6 +25,9 @@ export default defineNitroPlugin(() => {
   // Values from the environment arrive as booleans or strings ("false"); accept both.
   const secure = !['false', '0', 'no'].includes(String(config.cookieSecure).toLowerCase())
   settings.trustProxy = ['true', '1', 'yes'].includes(String(config.trustProxy).toLowerCase())
+  const limit = parseLargeChangePct(config.largeChangePct)
+  if (limit === null) logger.warn('NUXT_LARGE_CHANGE_PCT must be a number above 0 and at most 1000; using ' + settings.largeChangePct)
+  else settings.largeChangePct = limit
 
   // Runtime config is read-only, so the cookie flags are passed on every write and clear (the only
   // times a cookie is sent). Name and lifetime come from runtimeConfig.session (nuxt.config.ts).

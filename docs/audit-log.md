@@ -10,6 +10,8 @@ JSON server log and the `X-Request-Id` response header).
 | `login_success`, `login_failed`, `account_locked`, `logout` | Sign-in. A failed sign-in keeps the real reason (`unknown_email`, `wrong_password`, `locked`, `disabled`, `vendor_not_in_sap`), which the person never sees. |
 | `user_created`, `user_disabled`, `user_enabled`, `user_unlocked`, `password_reset` | Admin page, with old and new values |
 | `admin_bootstrapped`, `demo_accounts_seeded` | `npm run create-admin`, `npm run seed:demo` (actor role `system`) |
+| `submission_created` | A supplier submits a price: the new submission (price, currency, unit, date, the price it replaces, change, flags) as new value, the supplier's reason as reason |
+| `submission_withdrawn` | A supplier withdraws a pending price: status before and after, optional reason |
 
 **Written in one place**: `server/utils/audit.ts` (`writeAudit`). It drops any field whose name looks
 like a password, hash, token, secret, cookie or session, at any depth, so these never reach the log.

@@ -24,10 +24,15 @@ describe('route guard scanner', () => {
     for (const p of PUBLIC_ROUTES) expect(all).toContain(p)
   })
 
-  it.each(all.filter(p => !PUBLIC_ROUTES.includes(p)))('%s calls requireUser or requireRole before using the database', (route) => {
+  it('requireSupplier is itself a role check (supplier only)', () => {
+    const src = code(join(process.cwd(), 'server', 'utils', 'supplier.ts'))
+    expect(src).toMatch(/requireRole\(event, \['supplier'\]\)/)
+  })
+
+  it.each(all.filter(p => !PUBLIC_ROUTES.includes(p)))('%s calls requireUser, requireRole or requireSupplier before using the database', (route) => {
     const src = code(join(API_DIR, route))
-    const guard = src.search(/\brequire(User|Role)\(\s*event\b/)
-    expect(guard, `${route} has no requireUser(event) / requireRole(event, ...)`).toBeGreaterThan(-1)
+    const guard = src.search(/\brequire(User|Role|Supplier)\(\s*event\b/)
+    expect(guard, `${route} has no requireUser(event) / requireRole(event, ...) / requireSupplier(event)`).toBeGreaterThan(-1)
     const firstDb = src.search(/\buseDb\(|\breadBody\(|\bparseBody\(/)
     if (firstDb > -1) expect(guard, `${route} reads the body or database before checking the user`).toBeLessThan(firstDb)
   })

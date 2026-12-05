@@ -1,7 +1,9 @@
 import {
   bigserial,
   boolean,
+  check,
   date,
+  index,
   integer,
   jsonb,
   numeric,
@@ -14,6 +16,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 
 // Money and rates are always NUMERIC (exact decimals). Drizzle returns them as strings;
 // arithmetic is done with decimal.js, never with JS numbers.
@@ -79,6 +82,72 @@ export const auditLog = pgTable('audit_log', {
   requestId: text('request_id'),
 })
 export type AuditRow = typeof auditLog.$inferSelect
+
+// ---------------------------------------------------------------------------
+// Price submissions: a supplier's new price for one item from an effective date.
+// History is kept: rows are never deleted and only the status fields ever change (pending ->
+// approved / rejected / withdrawn), enforced by triggers in migration 0003.
+// ---------------------------------------------------------------------------
+
+export const submissionStatus = pgEnum('submission_status', ['pending', 'approved', 'rejected', 'withdrawn'])
+export type SubmissionStatus = (typeof submissionStatus.enumValues)[number]
+
+export const submissions = pgTable('submissions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  // From the signed-in supplier's account, never from the request.
+  supplierLifnr: text('supplier_lifnr').notNull(),
+  item: text('item').notNull(),
+  currency: text('currency').notNull(),
+  price: price('price').notNull(),
+  priceUnit: integer('price_unit').notNull(),
+  // Calendar date in Malaysia time; the price applies from 00:00 MYT that day (docs/time-zones.md).
+  effectiveDate: day('effective_date').notNull(),
+  reason: text('reason').notNull(),
+  reasonQuality: text('reason_quality', { enum: ['ok', 'vague', 'doubtful'] }).notNull(),
+  status: submissionStatus('status').notNull().default('pending'),
+  submittedBy: uuid('submitted_by').notNull().references(() => users.id),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+  idempotencyKey: uuid('idempotency_key').notNull(),
+  // Snapshot of the price this one replaces, taken at submission time (null: there was none).
+  previousPrice: price('previous_price'),
+  previousCurrency: text('previous_currency'),
+  previousPriceUnit: integer('previous_price_unit'),
+  previousSource: text('previous_source', { enum: ['sap_condition', 'submission'] }),
+  previousRef: text('previous_ref'), // price_conditions.id or submissions.id
+  // Change in MYR per 1 unit at the latest exchange rates, in percent (2 decimals).
+  changePct: numeric('change_pct'),
+  flagged: boolean('flagged').notNull(),
+  flagReasons: text('flag_reasons').array().notNull(),
+  reviewedBy: uuid('reviewed_by').references(() => users.id),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  reviewReason: text('review_reason'),
+}, t => [
+  uniqueIndex('submissions_idempotency_key_unique').on(t.idempotencyKey),
+  // A supplier can have only one PENDING submission per item and effective date.
+  uniqueIndex('submissions_one_pending').on(t.supplierLifnr, t.item, t.effectiveDate).where(sql`status = 'pending'`),
+  index('submissions_supplier_idx').on(t.supplierLifnr, t.submittedAt),
+  index('submissions_item_idx').on(t.item, t.supplierLifnr, t.status),
+  check('submissions_currency_check', sql`${t.currency} in ('MYR', 'USD', 'EUR', 'CNY')`),
+  check('submissions_price_unit_check', sql`${t.priceUnit} in (1, 100, 1000)`),
+  check('submissions_price_check', sql`${t.price} > 0`),
+  check('submissions_reason_check', sql`char_length(${t.reason}) between 10 and 500`),
+])
+export type Submission = typeof submissions.$inferSelect
+
+// Simulated email outbox: what would be emailed is written here instead. Never holds a secret.
+export const notifications = pgTable('notifications', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  toRole: userRole('to_role'),
+  toUserId: uuid('to_user_id').references(() => users.id),
+  subject: text('subject').notNull(),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  readAt: timestamp('read_at', { withTimezone: true }),
+}, t => [
+  check('notifications_recipient_check', sql`${t.toRole} is not null or ${t.toUserId} is not null`),
+  index('notifications_role_idx').on(t.toRole, t.createdAt),
+])
+export type Notification = typeof notifications.$inferSelect
 
 // ---------------------------------------------------------------------------
 // Legacy mirror: a read-only copy of the SAP exports and company Excel files.

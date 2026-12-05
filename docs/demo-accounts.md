@@ -25,3 +25,27 @@ Docker: `docker compose run --rm -e NUXT_DEMO_MODE=true app node .output/server/
 
 The run is recorded in the audit log (`demo_accounts_seeded`). The supplier accounts must point to
 vendors known in SAP, so import the legacy data or the sample first.
+
+## Demo submissions
+
+```powershell
+$env:NUXT_DEMO_MODE = "true"; npm run seed:demo -- --submissions
+```
+
+Docker: `docker compose run --rm -e NUXT_DEMO_MODE=true app node .output/server/scripts/seed-demo.mjs --submissions`.
+
+This also creates PENDING price submissions for the two demo suppliers, made from **their real 2027
+quotes in the imported price lists**: the same price, currency, price unit and effective date, with
+the price-list remark as the reason. Nothing is invented:
+
+- A quote that the normal rules would refuse is skipped and listed (a blank remark such as "-", a
+  remark under 10 characters such as "increase", an effective date already in the past, a quote still
+  waiting for the supplier's reply).
+- Each quote has a fixed idempotency key, so running it again creates no duplicates.
+- The script prints which flags the real quotes produced. With the current legacy data the demo
+  suppliers have a vague reason ("Annual increment") but **no quote above 30%** and **no quote in a
+  currency other than SAP's** (no supplier in the whole price list has one), so the script says so
+  instead of making one up. Submit a large change by hand to see that flag.
+
+Each demo submission is written exactly like a real one: an audit row (`submission_created`, actor =
+the demo supplier) and a notification for the item managers.

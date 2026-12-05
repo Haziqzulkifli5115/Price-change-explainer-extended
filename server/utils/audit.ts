@@ -22,6 +22,8 @@ export type AuditAction =
   | 'password_reset'
   | 'admin_bootstrapped'
   | 'demo_accounts_seeded'
+  | 'submission_created'
+  | 'submission_withdrawn'
 
 export interface AuditEntry {
   action: AuditAction

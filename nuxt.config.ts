@@ -25,6 +25,7 @@ export default defineNuxtConfig({
     cookieSecure: true, // NUXT_COOKIE_SECURE: true in production behind HTTPS; false only for plain-http local use
     trustProxy: false, // NUXT_TRUST_PROXY: true only behind a reverse proxy that sets X-Forwarded-*
     demoMode: false, // NUXT_DEMO_MODE: allows `npm run seed:demo`
+    largeChangePct: 30, // NUXT_LARGE_CHANGE_PCT: a submitted price changing by more than this % is flagged
     llmApiKey: '',
     llmModel: '',
     legacyExportsDir: '',

@@ -5,7 +5,11 @@ const { loggedIn, user, fetch: refreshSession } = useUserSession()
 const { data: me } = await useFetch('/api/auth/me', { key: 'me', watch: [loggedIn], immediate: loggedIn.value })
 
 const NAV: Record<Role, { label: string, to: string }[]> = {
-  supplier: [{ label: 'My prices', to: ROLE_HOME.supplier }],
+  supplier: [
+    { label: 'My items', to: ROLE_HOME.supplier },
+    { label: 'Submit a price', to: '/supplier/submit' },
+    { label: 'My submissions', to: '/supplier/submissions' },
+  ],
   item_manager: [{ label: 'Review', to: ROLE_HOME.item_manager }],
   procurement: [{ label: 'Procurement', to: ROLE_HOME.procurement }],
   admin: [{ label: 'Users', to: ROLE_HOME.admin }],
@@ -34,13 +38,13 @@ async function signOut() {
     <header v-if="loggedIn" class="border-b border-default">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
         <NuxtLink to="/" class="font-semibold rounded focus-visible:outline-2 focus-visible:outline-primary">Price change explainer</NuxtLink>
-        <nav aria-label="Main" class="flex gap-1">
+        <nav aria-label="Main" class="flex flex-wrap gap-1">
           <NuxtLink
             v-for="l in links"
             :key="l.to"
             :to="l.to"
             class="rounded px-3 py-1.5 text-sm hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
-            active-class="bg-elevated font-medium"
+            exact-active-class="bg-elevated font-medium"
           >
             {{ l.label }}
           </NuxtLink>

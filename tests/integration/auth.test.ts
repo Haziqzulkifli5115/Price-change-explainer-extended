@@ -1,83 +1,23 @@
 // Sign-in, roles and the audit log, through the real middleware and API route files.
 // The routes run on an h3 app (the same h3 Nuxt uses) with a fresh PostgreSQL database. The only
 // stand-in is the cookie: nuxt-auth-utils needs the Nuxt runtime, so the session is kept in memory,
-// keyed by an "x-test-sid" header (each sid = one browser). Everything else is the production code.
-import { readdirSync, statSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
-import { pathToFileURL } from 'node:url'
+// keyed by an "x-test-sid" header (each sid = one browser; see ./app.ts). Everything else is the production code.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { createApp, createRouter, getRequestHeader, toWebHandler, type EventHandler, type H3Error, type RouterMethod } from 'h3'
 import { eq, sql } from 'drizzle-orm'
 import { auditLog, users, vendors } from '../../server/db/schema'
 import type { Db } from '../../server/db/types'
 import { setDb } from '../../server/utils/db'
-import { setSessionApi, type SessionUser } from '../../server/utils/session'
 import { attemptLogin, LOCK_MINUTES } from '../../server/auth/login'
 import { loginLimiter } from '../../server/auth/rate-limit'
 import { BootstrapError, createFirstAdmin } from '../../server/auth/bootstrap'
 import { createUser } from '../../server/auth/users'
 import { GENERIC_LOGIN_ERROR } from '../../server/api/auth/login.post'
-import csrf from '../../server/middleware/01.csrf'
-import session from '../../server/middleware/02.session'
+import { buildApp, makeCaller, sessions } from './app'
 import { createFreshDb } from './helpers'
 
-const ORIGIN = 'http://localhost'
 const PW = 'a-long-test-password-1'
 
-// ---- in-memory session (stands in for the sealed cookie) -------------------------------------
-const sessions = new Map<string, SessionUser>()
-setSessionApi({
-  read: async e => sessions.get(getRequestHeader(e, 'x-test-sid') ?? '') ?? null,
-  write: async (e, u) => {
-    sessions.set(getRequestHeader(e, 'x-test-sid') ?? '', u)
-  },
-  clear: async (e) => {
-    sessions.delete(getRequestHeader(e, 'x-test-sid') ?? '')
-  },
-})
-
-// ---- the app: middleware + every route under server/api/auth and server/api/admin --------------
-async function buildApp() {
-  // Error responses shaped like Nitro's JSON errors ({ statusCode, statusMessage, message, data }).
-  const app = createApp({
-    onError: async (error, event) => {
-      const e = error as H3Error
-      event.node.res.statusCode = e.statusCode ?? 500
-      event.node.res.setHeader('content-type', 'application/json')
-      event.node.res.end(JSON.stringify({ statusCode: e.statusCode, statusMessage: e.statusMessage, message: e.message, data: e.data }))
-    },
-  })
-  app.use(csrf)
-  app.use(session)
-  const router = createRouter()
-  const apiDir = join(process.cwd(), 'server', 'api')
-  const walk = (d: string): string[] => readdirSync(d).flatMap(n => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]))
-  for (const file of walk(apiDir)) {
-    const rel = relative(apiDir, file).split(sep).join('/')
-    if (!rel.startsWith('auth/') && !rel.startsWith('admin/')) continue
-    const m = /^(.*?)(?:\/index)?\.(get|post|put|patch|delete)\.ts$/.exec(rel)!
-    const route = '/api/' + m[1]!.replace(/\[(\w+)\]/g, ':$1')
-    const handler = (await import(pathToFileURL(file).href)).default as EventHandler
-    router.use(route, handler, m[2] as RouterMethod)
-  }
-  app.use(router)
-  return toWebHandler(app)
-}
-
-let handler: (req: Request) => Promise<Response>
-async function call(method: string, path: string, opts: { sid?: string, body?: unknown, origin?: string | null } = {}) {
-  const headers: Record<string, string> = { 'content-type': 'application/json' }
-  if (opts.sid) headers['x-test-sid'] = opts.sid
-  if (opts.origin !== null) headers.origin = opts.origin ?? ORIGIN
-  const res = await handler(new Request(ORIGIN + path, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) }))
-  const text = await res.text()
-  let json: { message?: string, [k: string]: unknown } | null = null
-  try {
-    json = JSON.parse(text)
-  }
-  catch { /* not JSON */ }
-  return { status: res.status, json }
-}
+let call: ReturnType<typeof makeCaller>
 const login = (sid: string, email: string, password = PW) => call('POST', '/api/auth/login', { sid, body: { email, password } })
 
 // ---- data ------------------------------------------------------------------------------------
@@ -89,7 +29,7 @@ const auditRows = (action?: string) => db.select().from(auditLog).where(action ?
 beforeAll(async () => {
   ({ db, close } = await createFreshDb('auth'))
   setDb(db)
-  handler = await buildApp()
+  call = makeCaller(await buildApp(['auth/', 'admin/']))
   await db.insert(vendors).values([
     { lifnr: '0000100001', name: 'MAJU TRADING SDN BHD', knownInSap: true },
     { lifnr: '0000100002', name: 'PERKASA INDUSTRIES SDN BHD', knownInSap: true },
