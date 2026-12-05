@@ -15,6 +15,13 @@
       "when": 1796483789193,
       "tag": "0001_legacy_mirror",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796486677241,
+      "tag": "0002_auth_audit",
+      "breakpoints": true
     }
   ]
 }

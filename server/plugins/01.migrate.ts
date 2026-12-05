@@ -19,7 +19,8 @@ export default defineNitroPlugin(async (nitroApp) => {
   // `nuxt build` prerenders and `nuxt typecheck` does not start the server; only migrate when serving.
   if (import.meta.prerender) return
 
-  const { migrationsDir } = useRuntimeConfig()
+  const { migrationsDir, databaseUrl } = useRuntimeConfig()
+  configureDb(databaseUrl)
   const migrationsFolder = resolve(process.cwd(), migrationsDir)
 
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {

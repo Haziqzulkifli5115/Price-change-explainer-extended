@@ -23,16 +23,22 @@
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "cost": "tsx scripts/cost.ts",
-    "make-sample": "tsx sample_data/make_sample.ts"
+    "make-sample": "tsx sample_data/make_sample.ts",
+    "create-admin": "tsx scripts/create-admin.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@nuxt/ui": "^4.13.1",
     "decimal.js": "^10.6.0",
     "drizzle-orm": "^0.45.4",
     "exceljs": "^4.4.0",
     "nuxt": "^4.7.1",
+    "nuxt-auth-utils": "^0.6.2",
     "pg": "^8.23.1",
     "vue": "^3.5.46",
-    "vue-router": "^5.5.3"
+    "vue-router": "^5.5.3",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "tar": "^8.1.3"

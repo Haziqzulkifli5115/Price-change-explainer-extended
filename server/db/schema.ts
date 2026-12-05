@@ -1,4 +1,5 @@
 import {
+  bigserial,
   boolean,
   date,
   integer,
@@ -43,6 +44,10 @@ export const users = pgTable(
     isActive: boolean('is_active').notNull().default(true),
     failedLoginCount: integer('failed_login_count').notNull().default(0),
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    // Copied into the session cookie at sign-in. Bumped when the account is disabled, its password
+    // changes or its role changes; a cookie with an older number is refused on the next request.
+    sessionVersion: integer('session_version').notNull().default(1),
+    lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -51,6 +56,29 @@ export const users = pgTable(
 
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
+export type UserRole = (typeof userRole.enumValues)[number]
+
+// ---------------------------------------------------------------------------
+// Audit log (PR-4): who did what, when, with the values before and after.
+// Append-only, enforced by the database: a trigger (migration 0002) raises an error on
+// UPDATE, DELETE and TRUNCATE. Never holds passwords, hashes or session data
+// (server/utils/audit.ts strips them).
+// ---------------------------------------------------------------------------
+
+export const auditLog = pgTable('audit_log', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  actorUserId: uuid('actor_user_id'), // null for a failed sign-in with an unknown email, or a script
+  actorRole: text('actor_role'),
+  action: text('action').notNull(), // e.g. login_success, user_created
+  entityType: text('entity_type'), // e.g. user
+  entityId: text('entity_id'),
+  oldValue: jsonb('old_value'),
+  newValue: jsonb('new_value'),
+  reason: text('reason'),
+  requestId: text('request_id'),
+})
+export type AuditRow = typeof auditLog.$inferSelect
 
 // ---------------------------------------------------------------------------
 // Legacy mirror: a read-only copy of the SAP exports and company Excel files.

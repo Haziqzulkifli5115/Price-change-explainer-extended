@@ -29,7 +29,8 @@ export interface ImportedDb {
   close: () => Promise<void>
 }
 
-export async function importIntoFreshDb(name: string, exportsDir: string, companyDir: string): Promise<ImportedDb> {
+/** A new, empty, migrated database "<base>_test_<name>" (dropped and recreated each run). */
+export async function createFreshDb(name: string): Promise<{ db: Db, close: () => Promise<void> }> {
   const base = baseDatabaseUrl()
   if (!base) throw new Error('no database: set NUXT_TEST_DATABASE_URL or NUXT_DATABASE_URL')
   const url = new URL(base)
@@ -49,8 +50,13 @@ export async function importIntoFreshDb(name: string, exportsDir: string, compan
   const pool = new pg.Pool({ connectionString: url.toString(), max: 4 })
   const db = drizzle(pool, { schema })
   await migrate(db, { migrationsFolder: resolve('server/db/migrations') })
+  return { db, close: () => pool.end() }
+}
+
+export async function importIntoFreshDb(name: string, exportsDir: string, companyDir: string): Promise<ImportedDb> {
+  const { db, close } = await createFreshDb(name)
   const result = await runImport({ db, exportsDir: resolve(exportsDir), companyDir: resolve(companyDir), reportPath: null })
-  return { db, result, close: () => pool.end() }
+  return { db, result, close }
 }
 
 export interface ProductReproduction {
