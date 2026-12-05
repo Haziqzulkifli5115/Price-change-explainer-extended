@@ -36,6 +36,22 @@ services:
       NUXT_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       NODE_ENV: production
       TZ: UTC
+      # The legacy folders are mounted read-only at fixed paths (see volumes below).
+      NUXT_LEGACY_EXPORTS_DIR: /legacy/exports
+      NUXT_LEGACY_COMPANY_DIR: /legacy/company_files
+      # The import report is a developer file (docs/); inside the container the issues are in the database.
+      NUXT_IMPORT_REPORT_PATH: none
+    # Legacy files: READ-ONLY bind mounts of the host folders named in .env.
+    # Import with: docker compose run --rm app node .output/scripts/import.mjs
+    volumes:
+      - type: bind
+        source: ${NUXT_LEGACY_EXPORTS_DIR:?set NUXT_LEGACY_EXPORTS_DIR in .env}
+        target: /legacy/exports
+        read_only: true
+      - type: bind
+        source: ${NUXT_LEGACY_COMPANY_DIR:?set NUXT_LEGACY_COMPANY_DIR in .env}
+        target: /legacy/company_files
+        read_only: true
     depends_on:
       db:
         condition: service_healthy

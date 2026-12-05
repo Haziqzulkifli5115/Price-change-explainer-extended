@@ -1,4 +1,30 @@
-import { boolean, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  date,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core'
+
+// Money and rates are always NUMERIC (exact decimals). Drizzle returns them as strings;
+// arithmetic is done with decimal.js, never with JS numbers.
+const price = (name: string) => numeric(name, { precision: 18, scale: 6 })
+const rate = (name: string) => numeric(name, { precision: 12, scale: 6 })
+const qty = (name: string) => numeric(name, { precision: 12, scale: 3 })
+// Dates without a time are kept as 'YYYY-MM-DD' strings so no time zone can shift them.
+const day = (name: string) => date(name, { mode: 'string' })
+
+// ---------------------------------------------------------------------------
+// Application accounts
+// ---------------------------------------------------------------------------
 
 export const userRole = pgEnum('user_role', ['supplier', 'item_manager', 'procurement', 'admin'])
 
@@ -25,3 +51,185 @@ export const users = pgTable(
 
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
+
+// ---------------------------------------------------------------------------
+// Legacy mirror: a read-only copy of the SAP exports and company Excel files.
+// Every import replaces these tables in one transaction (see server/import/run-import.ts).
+// No foreign keys between mirror tables on purpose: an item or supplier that SAP does not
+// know must still be imported (and flagged), never rejected.
+// ---------------------------------------------------------------------------
+
+export const importRuns = pgTable('import_runs', {
+  id: serial('id').primaryKey(),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }),
+  status: text('status', { enum: ['running', 'succeeded', 'failed'] }).notNull(),
+  exportsDir: text('exports_dir').notNull(),
+  companyDir: text('company_dir').notNull(),
+  // SAP costing date found in the costed BOM export header.
+  costingDate: day('costing_date'),
+  // { "exports/SE16_LFA1.txt": "<sha256>", ... } for every file read.
+  fileHashes: jsonb('file_hashes').$type<Record<string, string>>().notNull().default({}),
+  rowCounts: jsonb('row_counts').$type<Record<string, number>>().notNull().default({}),
+  issueCounts: jsonb('issue_counts').$type<Record<string, number>>().notNull().default({}),
+  error: text('error'),
+})
+
+// LFA1. Suppliers found only in Excel get a synthetic key "NEW0000001"... and known_in_sap = false.
+export const vendors = pgTable('vendors', {
+  lifnr: text('lifnr').primaryKey(),
+  name: text('name').notNull(),
+  country: text('country'),
+  city: text('city'),
+  defaultCurrency: text('default_currency'),
+  knownInSap: boolean('known_in_sap').notNull(),
+})
+
+// MARA. matnr is the 6-digit code (SAP's 18-digit number without leading zeros).
+export const materials = pgTable('materials', {
+  matnr: text('matnr').primaryKey(),
+  type: text('type').notNull(), // ROH / VERP / FERT
+  group: text('material_group').notNull(),
+  description: text('description').notNull(),
+  uom: text('uom').notNull(),
+})
+
+export const bomLines = pgTable('bom_lines', {
+  product: text('product').notNull(),
+  position: text('position').notNull(),
+  component: text('component').notNull(),
+  qty: qty('qty').notNull(),
+  uom: text('uom').notNull(),
+  validFrom: day('valid_from'),
+  sourceLine: integer('source_line').notNull(),
+}, t => [primaryKey({ columns: [t.product, t.position] })])
+
+export const sapCostedLines = pgTable('sap_costed_lines', {
+  product: text('product').notNull(),
+  position: text('position').notNull(),
+  component: text('component').notNull(),
+  qty: qty('qty').notNull(),
+  unitCost: price('unit_cost').notNull(),
+  value: price('value').notNull(),
+  currency: text('currency').notNull(),
+  sourceLine: integer('source_line').notNull(),
+}, t => [primaryKey({ columns: [t.product, t.position] })])
+
+export const sapCostedTotals = pgTable('sap_costed_totals', {
+  product: text('product').primaryKey(),
+  materialCost: price('material_cost').notNull(),
+  currency: text('currency').notNull(),
+  costingDate: day('costing_date'),
+  sourceLine: integer('source_line').notNull(),
+})
+
+export const priceConditions = pgTable('price_conditions', {
+  id: serial('id').primaryKey(),
+  vendor: text('vendor').notNull(),
+  material: text('material').notNull(),
+  validFrom: day('valid_from').notNull(),
+  validTo: day('valid_to').notNull(),
+  currency: text('currency').notNull(),
+  priceUnit: integer('price_unit').notNull(), // 1, 100 or 1000
+  uom: text('uom').notNull(),
+  sapPrice2dp: price('sap_price_2dp').notNull(),
+  // The price SAP actually costs with (4 decimals). See data-notes.md section 3.3.
+  fullPrice: price('full_price').notNull(),
+  fullPriceSource: text('full_price_source', { enum: ['excel', 'sap'] }).notNull(),
+  sourceFile: text('source_file').notNull(),
+  sourceLine: integer('source_line').notNull(),
+}, t => [uniqueIndex('price_conditions_key').on(t.vendor, t.material, t.validFrom)])
+
+export const fxRates = pgTable('fx_rates', {
+  fromCurrency: text('from_currency').notNull(),
+  toCurrency: text('to_currency').notNull(),
+  validFrom: day('valid_from').notNull(),
+  rate: rate('rate').notNull(),
+  rateType: text('rate_type').notNull(),
+  sourceLine: integer('source_line').notNull(),
+}, t => [primaryKey({ columns: [t.fromCurrency, t.toCurrency, t.validFrom, t.rateType] })])
+
+export const priceListRows = pgTable('price_list_rows', {
+  id: serial('id').primaryKey(),
+  item: text('item').notNull(),
+  supplierNameRaw: text('supplier_name_raw').notNull(),
+  vendorLifnr: text('vendor_lifnr'), // null = supplier SAP does not know
+  originRaw: text('origin_raw'),
+  isFixedSupplier: boolean('is_fixed_supplier').notNull(),
+  effectiveDate: day('effective_date'), // null only if the cell could not be read (flagged)
+  currency: text('currency'),
+  priceUnit: integer('price_unit'),
+  priceUnitSource: text('price_unit_source', { enum: ['excel', 'sap', 'none'] }).notNull(),
+  price: price('price'),
+  oldPrice: price('old_price'),
+  remarkRaw: text('remark_raw'), // exactly as typed, never cleaned
+  remarkQuality: text('remark_quality', { enum: ['ok', 'blank', 'vague', 'doubtful'] }).notNull(),
+  isPendingReply: boolean('is_pending_reply').notNull(),
+  receivedDate: day('received_date'),
+  sourceFile: text('source_file').notNull(),
+  sourceSheet: text('source_sheet').notNull(),
+  sourceRow: integer('source_row').notNull(),
+  layout: text('layout', { enum: ['A', 'B', 'C', 'D'] }).notNull(),
+})
+
+export const oldBomHeaders = pgTable('old_bom_headers', {
+  product: text('product').primaryKey(),
+  fiscalYear: integer('fiscal_year').notNull(),
+  costingDate: day('costing_date').notNull(),
+  totalMaterialCost: price('total_material_cost').notNull(),
+  labour: price('labour').notNull(),
+  overhead: price('overhead').notNull(),
+  totalProductCost: price('total_product_cost').notNull(),
+  sourceFile: text('source_file').notNull(),
+})
+
+export const oldBomLines = pgTable('old_bom_lines', {
+  product: text('product').notNull(),
+  position: text('position').notNull(),
+  component: text('component').notNull(),
+  qty: qty('qty').notNull(),
+  uom: text('uom').notNull(),
+  unitCostAvg: price('unit_cost_avg').notNull(),
+  extCost: price('ext_cost').notNull(),
+  sourceFile: text('source_file').notNull(),
+  sourceSheet: text('source_sheet').notNull(),
+  sourceRow: integer('source_row').notNull(),
+}, t => [primaryKey({ columns: [t.product, t.position] })])
+
+export const oldBomSupplierPrices = pgTable('old_bom_supplier_prices', {
+  id: serial('id').primaryKey(),
+  product: text('product').notNull(),
+  component: text('component').notNull(),
+  supplierNameRaw: text('supplier_name_raw').notNull(),
+  vendorLifnr: text('vendor_lifnr'),
+  currency: text('currency').notNull(),
+  price: price('price').notNull(),
+  priceUnit: integer('price_unit').notNull(),
+  myrPerUnit: price('myr_per_unit').notNull(),
+  sourceFile: text('source_file').notNull(),
+  sourceRow: integer('source_row').notNull(),
+})
+
+export const importIssueType = [
+  'unknown_supplier',
+  'excel_sap_price_mismatch',
+  'excel_change_not_in_sap',
+  'unknown_item',
+  'pending_reply',
+  'unparseable_value',
+  'remark_contradicts_change',
+] as const
+export type ImportIssueType = (typeof importIssueType)[number]
+
+export const importIssues = pgTable('import_issues', {
+  id: serial('id').primaryKey(),
+  runId: integer('run_id').notNull().references(() => importRuns.id),
+  type: text('type', { enum: importIssueType }).notNull(),
+  severity: text('severity', { enum: ['info', 'warning', 'error'] }).notNull(),
+  item: text('item'),
+  vendor: text('vendor'),
+  message: text('message').notNull(),
+  sourceFile: text('source_file'),
+  sourceSheet: text('source_sheet'),
+  sourceRow: integer('source_row'),
+})

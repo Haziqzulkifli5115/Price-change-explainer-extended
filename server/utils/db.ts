@@ -1,12 +1,13 @@
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { drizzle } from 'drizzle-orm/node-postgres'
 import { sql } from 'drizzle-orm'
 import pg from 'pg'
 import * as schema from '../db/schema'
+import type { Db } from '../db/types'
 
 // One connection pool per server process, created on first use.
 // The rest of the code only sees `Db` (a Drizzle database), not the driver,
 // so a different driver (e.g. PGlite for the Windows installer) can be swapped in here.
-export type Db = NodePgDatabase<typeof schema>
+export type { Db }
 
 let pool: pg.Pool | undefined
 let db: Db | undefined
