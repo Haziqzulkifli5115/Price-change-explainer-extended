@@ -374,3 +374,46 @@ export const importIssues = pgTable('import_issues', {
   // For sap_not_updated: the approved submission that SAP does not show yet.
   submissionId: uuid('submission_id'),
 }, t => [index('import_issues_run_idx').on(t.runId, t.type)])
+
+// ---------------------------------------------------------------------------
+// AI calls (PR-12, PR-15): one row per explain request, whatever happened (ok, verify_failed,
+// timeout, error, rate_limited, cost_cap, cache_hit). Used for the daily cost cap (sum of cost_usd
+// per Malaysia day), the per-user rate limit and the answer cache (a verified answer is reused for
+// the same evidence_hash + warnings + prompt version + model). Never holds a key, an email or a
+// password; user_id is only for the rate limit and is NOT copied to logs/ai-calls.jsonl.
+// Append-only: a trigger (migration 0005) refuses UPDATE, DELETE and TRUNCATE.
+// ---------------------------------------------------------------------------
+
+export const aiCallStatus = ['ok', 'verify_failed', 'timeout', 'error', 'rate_limited', 'cost_cap', 'cache_hit'] as const
+
+export const aiCalls = pgTable('ai_calls', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  day: day('day').notNull(), // Malaysia date of the call (the cost cap is per Malaysia day)
+  requestId: text('request_id').notNull(),
+  userId: uuid('user_id').references(() => users.id), // null for the command-line smoke test
+  userRole: text('user_role').notNull(),
+  product: text('product').notNull(),
+  comparison: text('comparison').notNull(),
+  promptVersion: text('prompt_version').notNull(),
+  provider: text('provider').notNull(),
+  model: text('model').notNull(),
+  inputTokens: integer('input_tokens').notNull().default(0),
+  outputTokens: integer('output_tokens').notNull().default(0),
+  costUsd: numeric('cost_usd', { precision: 14, scale: 8 }).notNull().default('0'),
+  latencyMs: integer('latency_ms').notNull(),
+  status: text('status', { enum: aiCallStatus }).notNull(),
+  problems: jsonb('problems').notNull().default([]),
+  evidenceHash: text('evidence_hash').notNull(),
+  warningsHash: text('warnings_hash').notNull(),
+  input: jsonb('input').notNull(), // the evidence and warnings exactly as given to the AI
+  output: jsonb('output'), // the verified answer, or the last rejected one
+  attempts: jsonb('attempts').notNull().default([]), // every AI call: output, problems, tokens, latency
+}, t => [
+  index('ai_calls_cache_idx').on(t.evidenceHash, t.warningsHash, t.promptVersion, t.model, t.status),
+  index('ai_calls_user_idx').on(t.userId, t.at),
+  index('ai_calls_day_idx').on(t.day),
+  check('ai_calls_status_check', sql`${t.status} in ('ok', 'verify_failed', 'timeout', 'error', 'rate_limited', 'cost_cap', 'cache_hit')`),
+  check('ai_calls_tokens_check', sql`${t.inputTokens} >= 0 and ${t.outputTokens} >= 0 and ${t.costUsd} >= 0`),
+])
+export type AiCall = typeof aiCalls.$inferSelect

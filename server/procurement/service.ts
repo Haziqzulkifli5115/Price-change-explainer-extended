@@ -147,18 +147,19 @@ export async function productComparison(db: Db, product: string, opts: Compariso
  */
 export function dataWarnings(data: LegacyData, product: string, costings: CostingResult[], comparisons: Record<ComparisonKind, ComparisonView>): DataWarning[] {
   const out: DataWarning[] = []
+  const push = (w: Omit<DataWarning, 'costing' | 'comparison'> & Partial<Pick<DataWarning, 'costing' | 'comparison'>>) => out.push({ costing: null, comparison: null, ...w })
   const items = new Set((data.bom.get(product) ?? []).map(l => l.component))
   const label = (r: CostingResult) => COSTING_LABELS[r.key]
 
   for (const r of costings) {
-    if (r.error) out.push({ kind: 'costing_error', severity: 'error', message: `${label(r)} costing could not be calculated: ${r.error}`, item: null, source: null })
+    if (r.error) push({ kind: 'costing_error', severity: 'error', message: `${label(r)} costing could not be calculated: ${r.error}`, item: null, source: null, costing: r.key })
     if (r.check && !r.check.passed) {
       const detail = r.check.lineMismatches.length ? ` Lines: ${r.check.lineMismatches.join('; ')}` : ''
-      out.push({ kind: 'reproduction_failed', severity: 'error', message: `${label(r)} costing does not reproduce ${r.check.against}: expected ${r.check.expected}, calculated ${r.check.actual ?? 'nothing'}.${detail}`, item: null, source: null })
+      push({ kind: 'reproduction_failed', severity: 'error', message: `${label(r)} costing does not reproduce ${r.check.against}: expected ${r.check.expected}, calculated ${r.check.actual ?? 'nothing'}.${detail}`, item: null, source: null, costing: r.key })
     }
-    if (r.fxNote) out.push({ kind: 'fx_not_current', severity: 'info', message: `${label(r)} on ${formatDate(r.costingDate)}: ${r.fxNote}.`, item: null, source: null })
+    if (r.fxNote) push({ kind: 'fx_not_current', severity: 'info', message: `${label(r)} on ${formatDate(r.costingDate)}: ${r.fxNote}.`, item: null, source: null, costing: r.key })
     const pending = r.submissionsUsed.filter(s => s.status === 'pending').length
-    if (pending) out.push({ kind: 'not_approved_included', severity: 'warning', message: `${label(r)} includes ${pending} pending ${pending === 1 ? 'price' : 'prices'} that are NOT approved (what-if only).`, item: null, source: null })
+    if (pending) push({ kind: 'not_approved_included', severity: 'warning', message: `${label(r)} includes ${pending} pending ${pending === 1 ? 'price' : 'prices'} that are NOT approved (what-if only).`, item: null, source: null, costing: r.key })
   }
 
   const seenUnknown = new Set<string>()
@@ -169,17 +170,17 @@ export function dataWarnings(data: LegacyData, product: string, costings: Costin
       const k = `${r.item}|${r.supplierNameRaw}`
       if (seenUnknown.has(k)) continue
       seenUnknown.add(k)
-      out.push({ kind: 'unknown_supplier', severity: 'warning', message: `Item ${r.item}: quote from "${r.supplierNameRaw}", a supplier SAP does not know${r.effectiveDate ? ` (effective ${formatDate(r.effectiveDate)})` : ''}.`, item: r.item, source: where })
+      push({ kind: 'unknown_supplier', severity: 'warning', message: `Item ${r.item}: quote from "${r.supplierNameRaw}", a supplier SAP does not know${r.effectiveDate ? ` (effective ${formatDate(r.effectiveDate)})` : ''}.`, item: r.item, source: where })
     }
     else if (r.isPendingReply) {
-      out.push({ kind: 'pending_reply', severity: 'info', message: `Item ${r.item}: no reply yet from ${data.vendors.get(r.vendorLifnr)?.name ?? r.supplierNameRaw}${r.effectiveDate ? ` for the quote effective ${formatDate(r.effectiveDate)}` : ''}.`, item: r.item, source: where })
+      push({ kind: 'pending_reply', severity: 'info', message: `Item ${r.item}: no reply yet from ${data.vendors.get(r.vendorLifnr)?.name ?? r.supplierNameRaw}${r.effectiveDate ? ` for the quote effective ${formatDate(r.effectiveDate)}` : ''}.`, item: r.item, source: where })
     }
   }
   for (const i of data.issues) {
     if (!i.item || !items.has(i.item)) continue
     if (i.type !== 'excel_sap_price_mismatch' && i.type !== 'excel_change_not_in_sap') continue
     const row = data.priceListRows.find(r => r.sourceFile === i.sourceFile && r.sourceRow === i.sourceRow)
-    out.push({ kind: 'excel_sap_mismatch', severity: 'warning', message: `Item ${i.item}: ${i.message}`, item: i.item, source: i.sourceFile ? rowSourceLabel(i.sourceFile, row?.sourceSheet ?? null, i.sourceRow) : null })
+    push({ kind: 'excel_sap_mismatch', severity: 'warning', message: `Item ${i.item}: ${i.message}`, item: i.item, source: i.sourceFile ? rowSourceLabel(i.sourceFile, row?.sourceSheet ?? null, i.sourceRow) : null })
   }
 
   const seenFact = new Set<string>()
@@ -188,14 +189,14 @@ export function dataWarnings(data: LegacyData, product: string, costings: Costin
   for (const c of Object.values(comparisons)) {
     if (!c.evidence) continue
     for (const l of c.evidence.lines) {
-      if (!l.explained) out.push({ kind: 'unexplained_line', severity: 'warning', message: `${c.label}: item ${l.item}${l.item_description ? ` ${l.item_description}` : ''} changed by ${signed(l.contribution)} MYR with no usable supplier reason.`, item: l.item, source: null })
+      if (!l.explained) push({ kind: 'unexplained_line', severity: 'warning', message: `${c.label}: item ${l.item}${l.item_description ? ` ${l.item_description}` : ''} changed by ${signed(l.contribution)} MYR with no usable supplier reason.`, item: l.item, source: null, comparison: c.kind })
     }
     for (const f of c.evidence.facts) {
       if (!isSupplierFact(f)) continue
       const key = `${f.item}|${f.supplier_code}|${f.effective_date}|${f.new_price}`
       if (seenFact.has(key)) continue
       seenFact.add(key)
-      if (f.flags.includes('remark_contradicts_change')) out.push(factWarning('remark_contradicts_change', 'warning', f, `remark ${quote(f.reason_text)} does not fit the price going ${f.direction}`))
+      if (f.flags.includes('remark_contradicts_change')) push(factWarning('remark_contradicts_change', 'warning', f, `remark ${quote(f.reason_text)} does not fit the price going ${f.direction}`))
       if (f.flags.includes('conflicting_remarks')) {
         const m = conflicts.get(f.item) ?? new Map<string, Dec>()
         m.set(f.supplier_name, (m.get(f.supplier_name) ?? new Dec(0)).add(f.myr_effect))
@@ -211,17 +212,17 @@ export function dataWarnings(data: LegacyData, product: string, costings: Costin
   }
   for (const [item, m] of conflicts) {
     const who = [...m].map(([name, e]) => `${name} ${e.isNegative() ? 'down' : 'up'}`).join(', ')
-    out.push({ kind: 'conflicting_remarks', severity: 'info', message: `Item ${item}: suppliers moved in opposite directions in the same period (${who}).`, item, source: null })
+    push({ kind: 'conflicting_remarks', severity: 'info', message: `Item ${item}: suppliers moved in opposite directions in the same period (${who}).`, item, source: null })
   }
   for (const { f, dates } of multi.values()) {
     const list = [...dates].sort().map(d => formatDate(d)).join(', ')
-    out.push({ kind: 'two_changes_in_one_year', severity: 'info', message: `Item ${f.item}, ${f.supplier_name}: ${dates.size} price changes (${list}).`, item: f.item, source: null })
+    push({ kind: 'two_changes_in_one_year', severity: 'info', message: `Item ${f.item}, ${f.supplier_name}: ${dates.size} price changes (${list}).`, item: f.item, source: null })
   }
   const rank = { error: 0, warning: 1, info: 2 }
   return out.sort((a, b) => rank[a.severity] - rank[b.severity])
 }
 
-function factWarning(kind: DataWarning['kind'], severity: DataWarning['severity'], f: SupplierFact, what: string): DataWarning {
+function factWarning(kind: DataWarning['kind'], severity: DataWarning['severity'], f: SupplierFact, what: string): Omit<DataWarning, 'costing' | 'comparison'> {
   return {
     kind,
     severity,

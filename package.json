@@ -25,10 +25,15 @@
     "cost": "tsx scripts/cost.ts",
     "make-sample": "tsx sample_data/make_sample.ts",
     "create-admin": "tsx scripts/create-admin.ts",
-    "seed:demo": "tsx scripts/seed-demo.ts"
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "ai:smoke": "tsx scripts/ai-smoke.ts",
+    "ai:graph": "tsx scripts/ai-graph.ts"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.164",
+    "@langchain/core": "^1.5.2",
+    "@langchain/langgraph": "^1.7.7",
+    "@langchain/openai": "^1.8.6",
     "@node-rs/argon2": "^2.2.2",
     "@nuxt/ui": "^4.13.1",
     "decimal.js": "^10.6.0",

@@ -1,8 +1,8 @@
 # Procurement page: three costings, comparisons and the evidence pack
 
-`/procurement` lists the products; `/procurement/[code]` explains one product's cost change. **No AI
-yet: every number on these pages comes from code.** The AI explanation (step 8B) will be given only
-the evidence pack described here.
+`/procurement` lists the products; `/procurement/[code]` explains one product's cost change. **Every
+number on these pages comes from code.** The AI explanation below the comparison is given only the
+evidence pack described here (minus sources) and is checked before it is shown: [ai.md](ai.md).
 
 Code: `server/procurement/` (pure functions + one thin loader), `shared/procurement*.ts`,
 `shared/evidence.ts`. Rules of the costing engine: [data-notes.md](data-notes.md) section 3.
@@ -74,6 +74,8 @@ Failed reproduction checks and costing errors (red), then: Excel/SAP mismatches 
 quotes for the product's items (from the import), remarks that contradict the change, unexplained
 lines, pending prices included in the what-if, conflicting suppliers, several changes in one year,
 yellow rows waiting for a reply, and the FX note. Each names its source row where there is one.
+Each warning also says which costing (`costing`) or comparison (`comparison`) it is about, so the AI
+is given only the warnings of the comparison it explains.
 
 ## API (procurement; admin and item_manager may read)
 

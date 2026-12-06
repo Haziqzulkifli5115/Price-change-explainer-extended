@@ -1,0 +1,31 @@
+%%{init: {'flowchart': {'curve': 'linear'}}}%%
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	load_comparison(load_comparison)
+	build_evidence(build_evidence)
+	check_cache(check_cache)
+	check_limits(check_limits)
+	call_llm(call_llm)
+	verify(verify)
+	answer(answer)
+	fallback(fallback)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> load_comparison;
+	answer --> __end__;
+	fallback --> __end__;
+	load_comparison -.-> build_evidence;
+	load_comparison -.-> fallback;
+	build_evidence -.-> check_cache;
+	build_evidence -.-> fallback;
+	check_cache -.-> answer;
+	check_cache -.-> check_limits;
+	check_limits -.-> call_llm;
+	check_limits -.-> fallback;
+	call_llm -.-> verify;
+	call_llm -.-> fallback;
+	verify -.-> answer;
+	verify -.-> call_llm;
+	verify -.-> fallback;
+	classDef default fill:#f2f0ff,line-height:1.2;
+	classDef first fill-opacity:0;
+	classDef last fill:#bfb6fc;

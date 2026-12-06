@@ -19,7 +19,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx nuxt prepare && npm run build
 
-# ---- 3. runtime: only the build output and the SQL migrations ----
+# ---- 3. runtime: only the build output, the SQL migrations and the prompt files ----
 FROM node:${NODE_VERSION}-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
@@ -30,6 +30,10 @@ ENV NODE_ENV=production \
 # node_modules it needs (pg, drizzle-orm), so no npm install is needed here.
 COPY --from=build --chown=node:node /app/.output ./.output
 COPY --from=build --chown=node:node /app/server/db/migrations ./server/db/migrations
+# The versioned AI prompt files (read at run time; the version is logged with every AI call), and
+# the folder for the AI run log (logs/ai-calls.jsonl; docker-compose.yml mounts it from the host).
+COPY --from=build --chown=node:node /app/prompts ./prompts
+RUN mkdir -p /app/logs && chown node:node /app/logs
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=3 \

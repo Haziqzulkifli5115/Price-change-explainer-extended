@@ -59,3 +59,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # The AI key's names never appear in the built client (the test scans .output/public).
+      - name: No AI key in the client bundle
+        run: npx vitest run tests/unit/client-bundle.test.ts
+        env:
+          REQUIRE_BUILD: '1'

@@ -52,6 +52,10 @@ services:
         source: ${NUXT_LEGACY_COMPANY_DIR:?set NUXT_LEGACY_COMPANY_DIR in .env}
         target: /legacy/company_files
         read_only: true
+      # The AI run log (one JSON line per AI call, no keys, no personal data) lands in ./logs.
+      - type: bind
+        source: ./logs
+        target: /app/logs
     depends_on:
       db:
         condition: service_healthy

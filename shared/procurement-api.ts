@@ -75,6 +75,10 @@ export interface DataWarning {
   message: string
   item: string | null
   source: string | null // "PriceList_100040_POLYBAG_LDPE.xlsx, sheet PRICE LIST, row 14"
+  /** The costing this warning is about (null = not about one costing). */
+  costing: CostingView['key'] | null
+  /** The comparison this warning is about (null = the item or product, whichever comparison). */
+  comparison: ComparisonKind | null
 }
 
 export interface ProductComparisonResponse {

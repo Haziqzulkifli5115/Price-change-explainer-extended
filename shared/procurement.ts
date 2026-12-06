@@ -13,11 +13,13 @@ export const COSTING_DATE_MAX = '2030-12-31'
 
 const flag = z.enum(['true', 'false']).default('false').transform(v => v === 'true')
 
+/** A costing date: a real date between COSTING_DATE_MIN and COSTING_DATE_MAX. */
+export const costingDateSchema = z.string().trim()
+  .refine(isIsoDate, 'The date must be a real date written YYYY-MM-DD.')
+  .refine(d => d >= COSTING_DATE_MIN && d <= COSTING_DATE_MAX, `The date must be between ${COSTING_DATE_MIN} and ${COSTING_DATE_MAX}.`)
+
 export const comparisonQuerySchema = z.object({
-  date: z.string().trim()
-    .refine(isIsoDate, 'The date must be a real date written YYYY-MM-DD.')
-    .refine(d => d >= COSTING_DATE_MIN && d <= COSTING_DATE_MAX, `The date must be between ${COSTING_DATE_MIN} and ${COSTING_DATE_MAX}.`)
-    .optional(),
+  date: costingDateSchema.optional(),
   includePending: flag,
 })
 export type ComparisonQuery = z.infer<typeof comparisonQuerySchema>

@@ -26,8 +26,16 @@ export default defineNuxtConfig({
     trustProxy: false, // NUXT_TRUST_PROXY: true only behind a reverse proxy that sets X-Forwarded-*
     demoMode: false, // NUXT_DEMO_MODE: allows `npm run seed:demo`
     largeChangePct: 30, // NUXT_LARGE_CHANGE_PCT: a submitted price changing by more than this % is flagged
-    llmApiKey: '',
-    llmModel: '',
+    // AI explanation (server only; see server/ai/settings.ts). The key never leaves the server.
+    llmProvider: 'openai', // NUXT_LLM_PROVIDER: openai, or fake (scripted, no network) for tests and offline demos
+    llmModel: 'gpt-6-luna', // NUXT_LLM_MODEL
+    llmApiKey: '', // NUXT_LLM_API_KEY
+    aiTimeoutMs: 20000, // NUXT_AI_TIMEOUT_MS: per AI call
+    aiMaxRetries: 2, // NUXT_AI_MAX_RETRIES: only on 429 / 5xx / network errors
+    aiUserLimitPerHour: 20, // NUXT_AI_USER_LIMIT_PER_HOUR
+    aiDailyCostCapUsd: '2.00', // NUXT_AI_DAILY_COST_CAP_USD (Malaysia day)
+    aiLogFile: 'logs/ai-calls.jsonl', // NUXT_AI_LOG_FILE: JSON-lines run log; none = off
+    promptsDir: 'prompts', // NUXT_PROMPTS_DIR: versioned prompt files
     legacyExportsDir: '',
     legacyCompanyDir: '',
     public: {},

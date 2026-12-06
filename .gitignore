@@ -31,7 +31,7 @@ exports/
 company_files/
 legacy-sap-image.tar
 
-# --- Logs (the curated AI run log in logs/ is added deliberately later) ---
+# --- Logs (logs/ai-calls.jsonl is the committed AI run log: no keys, no personal data) ---
 *.log
 
 # --- Editors / OS ---

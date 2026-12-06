@@ -153,20 +153,20 @@ const warningCounts = computed(() => {
         </UTabs>
       </section>
 
-      <!-- Placeholder for step 8B -->
-      <UCard>
-        <template #header>
-          <h2 class="font-semibold">
-            AI explanation
-          </h2>
-        </template>
-        <p class="text-sm text-muted">
-          Not available yet. It will be written only from the facts above (E1, E2, …), each sentence citing them.
-        </p>
-        <p class="mt-2 break-all font-mono text-xs text-muted">
-          Evidence: {{ data.comparisons[tab].evidenceHash ?? '—' }}
-        </p>
-      </UCard>
+      <!-- AI explanation of the selected comparison: loads after the comparison above (client only).
+           Re-created when the comparison's evidence changes (tab, date, what-if). -->
+      <ClientOnly>
+        <ProcurementAiExplanation
+          :key="`${tab}|${data.comparisons[tab].evidenceHash}|${query.date ?? ''}|${query.includePending}`"
+          :code="data.product.code"
+          :comparison="data.comparisons[tab]"
+          :date="query.date"
+          :include-pending="query.includePending === 'true'"
+        />
+      </ClientOnly>
+      <p class="break-all font-mono text-xs text-muted">
+        Evidence: {{ data.comparisons[tab].evidenceHash ?? '—' }}
+      </p>
     </template>
   </section>
 </template>
