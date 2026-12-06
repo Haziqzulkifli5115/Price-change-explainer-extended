@@ -20,7 +20,7 @@ import { buildApp, makeCaller, ORIGIN } from './app'
 import { importIntoFreshDb, type ImportedDb } from './helpers'
 
 const PW = 'a-long-test-password-1'
-const KEY = 'sk-test-integration-secret-0123456789'
+const KEY = 'fake-key-integration-0123456789'
 const logDir = mkdtempSync(join(tmpdir(), 'pcx-ai-'))
 const logFile = join(logDir, 'ai-calls.jsonl')
 

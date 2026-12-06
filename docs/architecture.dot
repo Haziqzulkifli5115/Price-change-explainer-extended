@@ -1,0 +1,46 @@
+// Architecture and data flow. Render: dot -Tpng docs/architecture.dot -o docs/architecture.png
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.6, pad=0.3, label="price-change-explainer-extended: architecture and data flow (grey = legacy, unchanged; blue = new)", labelloc=t];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#e8f0fe", color="#3367d6"];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_legacy {
+    label="Legacy system (display only, never written to)"; style="filled,rounded"; fillcolor="#f1f1f1"; color="#999999";
+    sapdb [label="SAP database\n(SQL Server, hidden)\nNO CONNECTION", fillcolor="#dddddd", color="#888888", shape=cylinder];
+    sapui [label="SAP screens\nMM03 / CS03 / ME13 / SE16", fillcolor="#dddddd", color="#888888"];
+    exports [label="exports/ (read only)\nSAP_EXPORT_BOM.csv\nSAP_EXPORT_COSTED_BOM.csv\nSAP_EXPORT_PRICE_CONDITIONS.csv\nSE16_LFA1 / MARA / TCURR.txt", fillcolor="#dddddd", color="#888888", shape=folder];
+    company [label="company_files/ (read only)\nprice_lists/*.xlsx (49)\nOld Product Bom/*.xlsx (12)", fillcolor="#dddddd", color="#888888", shape=folder];
+    sapdb -> sapui [color="#888888"]; sapdb -> exports [label="EXPORT", color="#888888"];
+  }
+
+  subgraph cluster_app {
+    label="New system: one Nuxt app (Node.js 24) + PostgreSQL, docker compose"; style="rounded"; color="#3367d6";
+    import [label="Import job (re-runnable, read only)\nserver/import/*  npm run import\nflags unknown suppliers/items"];
+    db [label="PostgreSQL (own database)\nlegacy mirror | users | submissions\naudit_log (append only) | ai_calls\nsap_export_batches", shape=cylinder];
+    supplier [label="Supplier pages\n/supplier, /supplier/submit\nown items only"];
+    review [label="Item manager pages\n/review queue, approve/reject\n/review/exports"];
+    proc [label="Procurement page\n/procurement/[code]\n3 costings + comparison"];
+    admin [label="Admin pages\n/admin/users, /admin/audit"];
+    api [label="Server API (server/api/*)\nrequireRole on every route\nzod validation, 16 KB limit\nCSRF origin check, rate limits"];
+    costing [label="Re-costing engine\nserver/costing/cost-bom.ts\n(reproduces SAP exactly)"];
+    evidence [label="Evidence pack (code)\nserver/procurement/evidence.ts\nfacts E1.. with exact remark + source"];
+    aigraph [label="LangGraph workflow\nserver/ai/explain-graph.ts\ncache | limits | LLM | verify | fallback"];
+    verify [label="Verifier (code)\nserver/ai/verify.ts\nids exist, quotes exact,\nno digits, blanks unexplained"];
+  }
+
+  llm [label="OpenAI API\ngpt-6-luna (server only,\nkey never sent to browser)", fillcolor="#fff4e5", color="#e8710a"];
+  csv [label="SAP price upload CSV\n(item manager enters it\nin ME11/ME12)", shape=note, fillcolor="#e6f4ea", color="#188038"];
+  users [label="Browser\nsuppliers, item managers,\nprocurement, admin", shape=oval, fillcolor="#ffffff"];
+
+  exports -> import [label="every import also\nreconciles exported prices"]; company -> import;
+  import -> db [label="legacy mirror\n+ import_issues"];
+  users -> supplier; users -> review; users -> proc; users -> admin;
+  supplier -> api; review -> api; proc -> api; admin -> api;
+  api -> db [label="read/write\n(own data only)"];
+  api -> costing; costing -> evidence; evidence -> aigraph;
+  aigraph -> llm [label="facts only\n(no emails, no ids)"];
+  llm -> verify [label="JSON answer"];
+  verify -> aigraph [label="ok / retry / fallback"];
+  review -> csv [label="approved prices\nexport batch", style=dashed];
+  csv -> sapui [label="manual entry\n(we never write to SAP)", style=dashed, color="#188038"];
+}

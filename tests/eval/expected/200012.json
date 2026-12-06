@@ -1,0 +1,666 @@
+{
+  "product": "200012",
+  "changed_items": [
+    "100004",
+    "100005",
+    "100009",
+    "100013",
+    "100014",
+    "100016",
+    "100017",
+    "100018",
+    "100021",
+    "100027",
+    "100028",
+    "100031",
+    "100033",
+    "100035",
+    "100044",
+    "100045",
+    "100048",
+    "100049"
+  ],
+  "facts": [
+    {
+      "item": "100004",
+      "supplier_code": "0000100007",
+      "supplier": "KILAT MANUFACTURING SDN BHD",
+      "effective_date": "2026-07-01",
+      "old_price": 3.55,
+      "new_price": 3.79,
+      "reason_text": "petrochemical price surge",
+      "source_file": "PriceList_100004_PC_TRANSPARENT_LID.xlsx"
+    },
+    {
+      "item": "100004",
+      "supplier_code": "0000100014",
+      "supplier": "HAMBURG PRAEZISION MOTOREN GMBH",
+      "effective_date": "2026-01-01",
+      "old_price": 0.74,
+      "new_price": 0.83,
+      "reason_text": "oil price up -> resin up",
+      "source_file": "PriceList_100004_PC_TRANSPARENT_LID.xlsx"
+    },
+    {
+      "item": "100004",
+      "supplier_code": "0000100014",
+      "supplier": "HAMBURG PRAEZISION MOTOREN GMBH",
+      "effective_date": "2026-07-01",
+      "old_price": 0.74,
+      "new_price": 0.83,
+      "reason_text": "Plastic raw material up",
+      "source_file": "PriceList_100004_PC_TRANSPARENT_LID.xlsx"
+    },
+    {
+      "item": "100005",
+      "supplier_code": "0000100009",
+      "supplier": "ANGGUN PACKAGING SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.65,
+      "new_price": 0.76,
+      "reason_text": "Annual increment",
+      "source_file": "PriceList_100005_SILICONE_SEAL_RING.xlsx"
+    },
+    {
+      "item": "100005",
+      "supplier_code": "0000100009",
+      "supplier": "ANGGUN PACKAGING SDN BHD",
+      "effective_date": "2026-07-01",
+      "old_price": 0.65,
+      "new_price": 0.76,
+      "reason_text": "oil price up -> resin up",
+      "source_file": "PriceList_100005_SILICONE_SEAL_RING.xlsx"
+    },
+    {
+      "item": "100005",
+      "supplier_code": "0000100015",
+      "supplier": "STUTTGART TECHNIK KOMPONENTEN GMBH",
+      "effective_date": "2026-01-01",
+      "old_price": 0.11,
+      "new_price": 0.13,
+      "reason_text": "usd stronger, price adjusted",
+      "source_file": "PriceList_100005_SILICONE_SEAL_RING.xlsx"
+    },
+    {
+      "item": "100005",
+      "supplier_code": "0000100015",
+      "supplier": "STUTTGART TECHNIK KOMPONENTEN GMBH",
+      "effective_date": "2026-07-01",
+      "old_price": 0.11,
+      "new_price": 0.13,
+      "reason_text": "PP resin cost increase",
+      "source_file": "PriceList_100005_SILICONE_SEAL_RING.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100006",
+      "supplier": "HARMONI INDUSTRIAL SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 11.92,
+      "new_price": 12.83,
+      "reason_text": "Worker wages up",
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100006",
+      "supplier": "HARMONI INDUSTRIAL SDN BHD",
+      "effective_date": "2026-09-01",
+      "old_price": 11.92,
+      "new_price": 12.83,
+      "reason_text": "Aluminium price increase",
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100007",
+      "supplier": "KILAT MANUFACTURING SDN BHD",
+      "effective_date": "2026-09-01",
+      "old_price": 12.87,
+      "new_price": 13.88,
+      "reason_text": null,
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100012",
+      "supplier": "NINGBO SUNRISE METAL CO LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 19.76,
+      "new_price": 21.58,
+      "reason_text": "New import tariff / duty",
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100012",
+      "supplier": "NINGBO SUNRISE METAL CO LTD",
+      "effective_date": "2026-09-01",
+      "old_price": 19.76,
+      "new_price": 21.58,
+      "reason_text": "Aluminium price increase",
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100013",
+      "supplier": "GUANGZHOU PEARL COMPONENTS LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 2.72,
+      "new_price": 2.91,
+      "reason_text": "supplier said cost up",
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100013",
+      "supplier": "GUANGZHOU PEARL COMPONENTS LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 2.72,
+      "new_price": 2.91,
+      "reason_text": "Duty up, shared 50/50",
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100009",
+      "supplier_code": "0000100013",
+      "supplier": "GUANGZHOU PEARL COMPONENTS LTD",
+      "effective_date": "2026-09-01",
+      "old_price": 2.72,
+      "new_price": 2.91,
+      "reason_text": "Aluminium price increase",
+      "source_file": "PriceList_100009_INNER_POT_STAINLESS_304.xlsx"
+    },
+    {
+      "item": "100013",
+      "supplier_code": "0000100018",
+      "supplier": "HO CHI MINH HARDWARE JSC",
+      "effective_date": "2026-01-01",
+      "old_price": 1.08,
+      "new_price": 1.23,
+      "reason_text": "Annual price review",
+      "source_file": "PriceList_100013_ALUMINIUM_HEAT_PLATE.xlsx"
+    },
+    {
+      "item": "100013",
+      "supplier_code": "0000100018",
+      "supplier": "HO CHI MINH HARDWARE JSC",
+      "effective_date": "2026-04-01",
+      "old_price": 1.08,
+      "new_price": 1.23,
+      "reason_text": null,
+      "source_file": "PriceList_100013_ALUMINIUM_HEAT_PLATE.xlsx"
+    },
+    {
+      "item": "100013",
+      "supplier_code": "0000100018",
+      "supplier": "HO CHI MINH HARDWARE JSC",
+      "effective_date": "2026-09-01",
+      "old_price": 1.08,
+      "new_price": 1.23,
+      "reason_text": "stainless steel nickel price higher",
+      "source_file": "PriceList_100013_ALUMINIUM_HEAT_PLATE.xlsx"
+    },
+    {
+      "item": "100014",
+      "supplier_code": "0000100006",
+      "supplier": "HARMONI INDUSTRIAL SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 9.11,
+      "new_price": 9.42,
+      "reason_text": "General cost increase",
+      "source_file": "PriceList_100014_NON-STICK_COATED_PAN.xlsx"
+    },
+    {
+      "item": "100014",
+      "supplier_code": "0000100009",
+      "supplier": "ANGGUN PACKAGING SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 7.4,
+      "new_price": 7.64,
+      "reason_text": "LABOUR COST INCREASE - MIN WAGE",
+      "source_file": "PriceList_100014_NON-STICK_COATED_PAN.xlsx"
+    },
+    {
+      "item": "100016",
+      "supplier_code": "0000100001",
+      "supplier": "MAJU TRADING SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.54,
+      "new_price": 0.58,
+      "reason_text": "Cost up across the board",
+      "source_file": "PriceList_100016_NICKEL_PLATED_PLUG_PIN.xlsx"
+    },
+    {
+      "item": "100016",
+      "supplier_code": "0000100006",
+      "supplier": "HARMONI INDUSTRIAL SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.53,
+      "new_price": 0.57,
+      "reason_text": null,
+      "source_file": "PriceList_100016_NICKEL_PLATED_PLUG_PIN.xlsx"
+    },
+    {
+      "item": "100017",
+      "supplier_code": "0000100009",
+      "supplier": "ANGGUN PACKAGING SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 5.4,
+      "new_price": 5.51,
+      "reason_text": "Competitive pricing",
+      "source_file": "PriceList_100017_HEATING_ELEMENT_MICA.xlsx"
+    },
+    {
+      "item": "100017",
+      "supplier_code": "0000100009",
+      "supplier": "ANGGUN PACKAGING SDN BHD",
+      "effective_date": "2026-09-01",
+      "old_price": 5.4,
+      "new_price": 5.51,
+      "reason_text": "steel price up",
+      "source_file": "PriceList_100017_HEATING_ELEMENT_MICA.xlsx"
+    },
+    {
+      "item": "100017",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 1.38,
+      "new_price": 1.77,
+      "reason_text": "Metal raw material cost increase",
+      "source_file": "PriceList_100017_HEATING_ELEMENT_MICA.xlsx"
+    },
+    {
+      "item": "100017",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 1.38,
+      "new_price": 1.77,
+      "reason_text": "Duty up, shared 50/50",
+      "source_file": "PriceList_100017_HEATING_ELEMENT_MICA.xlsx"
+    },
+    {
+      "item": "100017",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-08-01",
+      "old_price": 1.38,
+      "new_price": 1.77,
+      "reason_text": null,
+      "source_file": "PriceList_100017_HEATING_ELEMENT_MICA.xlsx"
+    },
+    {
+      "item": "100017",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-09-01",
+      "old_price": 1.38,
+      "new_price": 1.77,
+      "reason_text": "stainless steel nickel price higher",
+      "source_file": "PriceList_100017_HEATING_ELEMENT_MICA.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100003",
+      "supplier": "BINTANG SUPPLIES SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 10.43,
+      "new_price": 11.52,
+      "reason_text": "labour cost",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100003",
+      "supplier": "BINTANG SUPPLIES SDN BHD",
+      "effective_date": "2026-09-01",
+      "old_price": 10.43,
+      "new_price": 11.52,
+      "reason_text": "stainless steel nickel price higher",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100004",
+      "supplier": "SINAR PRECISION SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 10.59,
+      "new_price": 12.18,
+      "reason_text": "labour cost",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100004",
+      "supplier": "SINAR PRECISION SDN BHD",
+      "effective_date": "2026-09-01",
+      "old_price": 10.59,
+      "new_price": 12.18,
+      "reason_text": "Aluminium price increase",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 2.23,
+      "new_price": 2.46,
+      "reason_text": "Price revision for next year ?",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 2.23,
+      "new_price": 2.46,
+      "reason_text": "tariff - US trade tension",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-09-01",
+      "old_price": 2.23,
+      "new_price": 2.46,
+      "reason_text": "Metal raw material cost increase",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100016",
+      "supplier": "TEXAS POLYMER RESINS INC",
+      "effective_date": "2026-04-01",
+      "old_price": 1.96,
+      "new_price": 2.2,
+      "reason_text": "DUTY UP, SHARED 50/50",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100018",
+      "supplier_code": "0000100016",
+      "supplier": "TEXAS POLYMER RESINS INC",
+      "effective_date": "2026-09-01",
+      "old_price": 1.96,
+      "new_price": 2.2,
+      "reason_text": "stainless steel nickel price higher",
+      "source_file": "PriceList_100018_AIR_FRYER_BASKET.xlsx"
+    },
+    {
+      "item": "100021",
+      "supplier_code": "0000100001",
+      "supplier": "MAJU TRADING SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 2.65,
+      "new_price": 2.51,
+      "reason_text": "Promo price ?",
+      "source_file": "PriceList_100021_THERMOSTAT_85C.xlsx"
+    },
+    {
+      "item": "100021",
+      "supplier_code": "0000100003",
+      "supplier": "BINTANG SUPPLIES SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 2.91,
+      "new_price": 2.68,
+      "reason_text": "Material cost reduced",
+      "source_file": "PriceList_100021_THERMOSTAT_85C.xlsx"
+    },
+    {
+      "item": "100021",
+      "supplier_code": "0000100014",
+      "supplier": "HAMBURG PRAEZISION MOTOREN GMBH",
+      "effective_date": "2026-01-01",
+      "old_price": 0.54,
+      "new_price": 0.49,
+      "reason_text": "Promo price",
+      "source_file": "PriceList_100021_THERMOSTAT_85C.xlsx"
+    },
+    {
+      "item": "100021",
+      "supplier_code": "0000100015",
+      "supplier": "STUTTGART TECHNIK KOMPONENTEN GMBH",
+      "effective_date": "2026-01-01",
+      "old_price": 0.56,
+      "new_price": 0.51,
+      "reason_text": "Promo price ?",
+      "source_file": "PriceList_100021_THERMOSTAT_85C.xlsx"
+    },
+    {
+      "item": "100027",
+      "supplier_code": "0000100012",
+      "supplier": "NINGBO SUNRISE METAL CO LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 1.56,
+      "new_price": 1.62,
+      "reason_text": null,
+      "source_file": "PriceList_100027_TRIAC_BTA16.xlsx"
+    },
+    {
+      "item": "100028",
+      "supplier_code": "0000100006",
+      "supplier": "HARMONI INDUSTRIAL SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.78,
+      "new_price": 0.8,
+      "reason_text": "Price revision for next year",
+      "source_file": "PriceList_100028_NTC_TEMPERATURE_SENSOR.xlsx"
+    },
+    {
+      "item": "100028",
+      "supplier_code": "0000100012",
+      "supplier": "NINGBO SUNRISE METAL CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.99,
+      "new_price": 1.05,
+      "reason_text": null,
+      "source_file": "PriceList_100028_NTC_TEMPERATURE_SENSOR.xlsx"
+    },
+    {
+      "item": "100028",
+      "supplier_code": "0000100012",
+      "supplier": "NINGBO SUNRISE METAL CO LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 0.99,
+      "new_price": 1.05,
+      "reason_text": "import duty increase from Apr",
+      "source_file": "PriceList_100028_NTC_TEMPERATURE_SENSOR.xlsx"
+    },
+    {
+      "item": "100031",
+      "supplier_code": "0000100003",
+      "supplier": "BINTANG SUPPLIES SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 1.81,
+      "new_price": 1.85,
+      "reason_text": "raw material copper up again",
+      "source_file": "PriceList_100031_INTERNAL_WIRE_HARNESS.xlsx"
+    },
+    {
+      "item": "100031",
+      "supplier_code": "0000100017",
+      "supplier": "TAIPEI THERMAL CONTROLS CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.33,
+      "new_price": 0.34,
+      "reason_text": "RMB exchange rate adjustment",
+      "source_file": "PriceList_100031_INTERNAL_WIRE_HARNESS.xlsx"
+    },
+    {
+      "item": "100031",
+      "supplier_code": "0000100019",
+      "supplier": "SEOUL MICRO DEVICES CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.41,
+      "new_price": 0.4,
+      "reason_text": "increase",
+      "source_file": "PriceList_100031_INTERNAL_WIRE_HARNESS.xlsx"
+    },
+    {
+      "item": "100033",
+      "supplier_code": "0000100002",
+      "supplier": "PERKASA INDUSTRIES SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 4.87,
+      "new_price": 5.16,
+      "reason_text": "increase",
+      "source_file": "PriceList_100033_TEMPERED_GLASS_LID.xlsx"
+    },
+    {
+      "item": "100033",
+      "supplier_code": "0000100014",
+      "supplier": "HAMBURG PRAEZISION MOTOREN GMBH",
+      "effective_date": "2026-01-01",
+      "old_price": 1.03,
+      "new_price": 1.11,
+      "reason_text": "General cost increase",
+      "source_file": "PriceList_100033_TEMPERED_GLASS_LID.xlsx"
+    },
+    {
+      "item": "100033",
+      "supplier_code": "0000100019",
+      "supplier": "SEOUL MICRO DEVICES CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.97,
+      "new_price": 0.99,
+      "reason_text": "Currency fluctuation",
+      "source_file": "PriceList_100033_TEMPERED_GLASS_LID.xlsx"
+    },
+    {
+      "item": "100035",
+      "supplier_code": "0000100003",
+      "supplier": "BINTANG SUPPLIES SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 2.4,
+      "new_price": 2.56,
+      "reason_text": "gaji min naik, labour cost up",
+      "source_file": "PriceList_100035_CORRUGATED_CARTON_5-PLY.xlsx"
+    },
+    {
+      "item": "100035",
+      "supplier_code": "0000100013",
+      "supplier": "GUANGZHOU PEARL COMPONENTS LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 0.53,
+      "new_price": 0.59,
+      "reason_text": "General cost increase",
+      "source_file": "PriceList_100035_CORRUGATED_CARTON_5-PLY.xlsx"
+    },
+    {
+      "item": "100035",
+      "supplier_code": "0000100013",
+      "supplier": "GUANGZHOU PEARL COMPONENTS LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 0.53,
+      "new_price": 0.59,
+      "reason_text": "DUTY UP, SHARED 50/50",
+      "source_file": "PriceList_100035_CORRUGATED_CARTON_5-PLY.xlsx"
+    },
+    {
+      "item": "100044",
+      "supplier_code": "0000100009",
+      "supplier": "ANGGUN PACKAGING SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 15.47,
+      "new_price": 15.84,
+      "reason_text": "gaji min naik, labour cost up",
+      "source_file": "PriceList_100044_SCREW_M3X8.xlsx"
+    },
+    {
+      "item": "100044",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 3.53,
+      "new_price": 3.87,
+      "reason_text": "Currency fluctuation",
+      "source_file": "PriceList_100044_SCREW_M3X8.xlsx"
+    },
+    {
+      "item": "100044",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 3.53,
+      "new_price": 3.87,
+      "reason_text": "import duty increase from Apr",
+      "source_file": "PriceList_100044_SCREW_M3X8.xlsx"
+    },
+    {
+      "item": "100044",
+      "supplier_code": "0000100014",
+      "supplier": "HAMBURG PRAEZISION MOTOREN GMBH",
+      "effective_date": "2026-01-01",
+      "old_price": 3.0,
+      "new_price": 2.88,
+      "reason_text": "increase",
+      "source_file": "PriceList_100044_SCREW_M3X8.xlsx"
+    },
+    {
+      "item": "100045",
+      "supplier_code": "0000100005",
+      "supplier": "UTAMA COMPONENTS SDN BHD",
+      "effective_date": "2026-01-01",
+      "old_price": 13.12,
+      "new_price": 12.2,
+      "reason_text": "Volume discount",
+      "source_file": "PriceList_100045_SELF_TAP_SCREW_3X10.xlsx"
+    },
+    {
+      "item": "100045",
+      "supplier_code": "0000100010",
+      "supplier": "SHENZHEN BRIGHTWAY ELECTRONICS CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 16.89,
+      "new_price": 15.76,
+      "reason_text": "Competitive pricing",
+      "source_file": "PriceList_100045_SELF_TAP_SCREW_3X10.xlsx"
+    },
+    {
+      "item": "100045",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 3.03,
+      "new_price": 2.72,
+      "reason_text": "Raw material price down",
+      "source_file": "PriceList_100045_SELF_TAP_SCREW_3X10.xlsx"
+    },
+    {
+      "item": "100048",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-01-01",
+      "old_price": 28.17,
+      "new_price": 31.75,
+      "reason_text": "price up",
+      "source_file": "PriceList_100048_THERMAL_PASTE.xlsx"
+    },
+    {
+      "item": "100048",
+      "supplier_code": "0000100011",
+      "supplier": "DONGGUAN HENGTAI PLASTICS CO LTD",
+      "effective_date": "2026-04-01",
+      "old_price": 28.17,
+      "new_price": 31.75,
+      "reason_text": null,
+      "source_file": "PriceList_100048_THERMAL_PASTE.xlsx"
+    },
+    {
+      "item": "100049",
+      "supplier_code": "0000100014",
+      "supplier": "HAMBURG PRAEZISION MOTOREN GMBH",
+      "effective_date": "2026-01-01",
+      "old_price": 7.64,
+      "new_price": 7.88,
+      "reason_text": "Price revision for next year",
+      "source_file": "PriceList_100049_CERAMIC_INSULATOR.xlsx"
+    }
+  ],
+  "note": "Generated by tests/eval/make_expected.py from the raw legacy files; checked by hand."
+}

@@ -27,7 +27,11 @@
     "create-admin": "tsx scripts/create-admin.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "ai:smoke": "tsx scripts/ai-smoke.ts",
-    "ai:graph": "tsx scripts/ai-graph.ts"
+    "ai:graph": "tsx scripts/ai-graph.ts",
+    "eval": "tsx scripts/eval.ts",
+    "load-test": "node scripts/ops/load-test.mjs",
+    "backup": "powershell -ExecutionPolicy Bypass -File scripts/ops/backup.ps1",
+    "backup:test": "powershell -ExecutionPolicy Bypass -File scripts/ops/backup-restore-test.ps1"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.164",

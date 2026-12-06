@@ -1,0 +1,127 @@
+"""Independent ground truth for the AI evaluation (grading part F).
+
+Reads the RAW legacy files with Python (openpyxl), separately from the app's TypeScript import, and
+writes tests/eval/expected/<product>.json: which supplier prices of the product changed between the
+FY2025 costing (31.12.2025) and the SAP costing date (01.12.2026), and the 2026 remark the supplier
+gave for each change (exact words, or null when none was written).
+
+    python tests/eval/make_expected.py "<legacy folder>" 200010 200011 200012
+
+The output was then checked by hand against the price-list files (see submission/evaluation.md).
+"""
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+import openpyxl
+
+legacy = Path(sys.argv[1])
+products = sys.argv[2:]
+exp = legacy / "exports"
+co = legacy / "company_files"
+
+
+def num(s):
+    s = s.strip()
+    neg = s.endswith("-")
+    s = s.rstrip("-").replace(".", "").replace(",", ".")
+    v = float(s) if s else None
+    return -v if (neg and v is not None) else v
+
+
+def d(s):
+    return dt.datetime.strptime(s.strip(), "%d.%m.%Y").date()
+
+
+# SAP lists: data rows start with a long digit code.
+bom = {}
+for line in (exp / "SAP_EXPORT_BOM.csv").read_text(encoding="ascii", errors="replace").splitlines():
+    c = line.split(";")
+    if len(c) > 5 and re.fullmatch(r"\d{18}", c[0].strip()) and re.fullmatch(r"\d{18}", c[3].strip()):
+        bom.setdefault(c[0].strip()[-6:], []).append((c[3].strip()[-6:], num(c[5])))
+
+vendors = {}
+for i, line in enumerate((exp / "SE16_LFA1.txt").read_text(encoding="ascii", errors="replace").splitlines()):
+    c = line.split("\t")
+    if i >= 4 and len(c) > 1 and re.fullmatch(r"\d{10}", c[0].strip()):
+        vendors[c[0].strip()] = c[1].strip()
+first_word = {n.split()[0].upper(): code for code, n in vendors.items()}
+
+conds = []  # (vendor, item, valid_from, valid_to, price)
+for line in (exp / "SAP_EXPORT_PRICE_CONDITIONS.csv").read_text(encoding="ascii", errors="replace").splitlines():
+    c = line.split(";")
+    if len(c) > 9 and re.fullmatch(r"\d{10}", c[0].strip()):
+        conds.append((c[0].strip(), c[2].strip()[-6:], d(c[8]), d(c[9]), num(c[4])))
+
+OLD, NEW = dt.date(2025, 12, 31), dt.date(2026, 12, 1)
+
+
+def valid(vendor_item_rows, day):
+    return {v: p for (v, i, f, t, p) in vendor_item_rows if f <= day <= t}
+
+
+def parse_date(v):
+    if isinstance(v, dt.datetime):
+        return v.date()
+    if isinstance(v, str):
+        for fmt in ("%d/%m/%Y", "%d-%b-%y"):
+            try:
+                return dt.datetime.strptime(v.strip(), fmt).date()
+            except ValueError:
+                pass
+    return None
+
+
+HEADERS = {"why", "supplier remarks", "reason (supplier)", "remarks"}
+SUPP = {"supplier", "supplier name", "vendor"}
+DATE = {"date", "eff. date", "effective"}
+
+
+def remarks_2026(item):
+    """{(vendor_code, effective_date): remark or None} from the item's price list, rows dated 2026."""
+    f = next((co / "price_lists").glob(f"PriceList_{item}_*.xlsx"))
+    ws = openpyxl.load_workbook(f).active
+    rows = list(ws.iter_rows(values_only=True))
+    h = next(i for i, r in enumerate(rows[:12]) if r and any(str(x).strip().lower() in HEADERS for x in r if x))
+    head = [str(x).strip().lower() if x else "" for x in rows[h]]
+    ci = lambda names: next(i for i, x in enumerate(head) if x in names)
+    cs, cd, cr = ci(SUPP), ci(DATE), ci(HEADERS)
+    out, last_supplier = {}, None
+    for r in rows[h + 1:]:
+        if r[cs]:
+            last_supplier = str(r[cs]).strip()
+        day = parse_date(r[cd])
+        if not day or day.year != 2026 or not last_supplier:
+            continue
+        code = first_word.get(last_supplier.split()[0].upper())
+        text = r[cr]
+        text = None if text is None or str(text).strip() in ("", "-") else str(text)
+        out[(code, day)] = (text, f.name)
+    return out
+
+
+for prod in products:
+    facts, changed = [], []
+    for item, qty in bom[prod]:
+        rows = [c for c in conds if c[1] == item]
+        old, new = valid(rows, OLD), valid(rows, NEW)
+        item_changed = False
+        rem = None
+        for v in sorted(set(old) | set(new)):
+            if old.get(v) == new.get(v):
+                continue
+            item_changed = True
+            rem = rem or remarks_2026(item)
+            steps = sorted({f for (vv, i, f, t, p) in rows if vv == v and OLD < f <= NEW})
+            for f in steps or [None]:
+                text, src = rem.get((v, f), (None, None)) if f else (None, None)
+                facts.append({"item": item, "supplier_code": v, "supplier": vendors.get(v), "effective_date": str(f) if f else None,
+                              "old_price": old.get(v), "new_price": new.get(v), "reason_text": text, "source_file": src})
+        if item_changed:
+            changed.append(item)
+    out = {"product": prod, "changed_items": changed, "facts": facts,
+           "note": "Generated by tests/eval/make_expected.py from the raw legacy files; checked by hand."}
+    Path(f"tests/eval/expected/{prod}.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(prod, "changed items", len(changed), "facts", len(facts), "blank", sum(1 for f in facts if not f["reason_text"]))

@@ -123,7 +123,7 @@ describe('explain graph', () => {
   })
 
   it('does not retry a rejected key, and says so plainly; the key is never logged', async () => {
-    const key = 'sk-test-wrong-key-1234567890'
+    const key = 'fake-key-wrong-1234567890'
     const { deps, store, llm } = setup([new LlmHttpError(401, `Incorrect API key provided: ${key}`)])
     deps.secrets = [key]
     const r = await runExplain(deps, request())

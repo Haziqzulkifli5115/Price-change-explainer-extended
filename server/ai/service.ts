@@ -13,14 +13,14 @@ import { createDbAiStore, type AiStore } from './store'
 export function createLlmClient(s: AiSettings): { client: LlmClient | null, problem: string | null } {
   if (s.provider === 'fake') return { client: createRuleBasedFakeClient(), problem: null }
   if (!hasApiKey(s)) return { client: null, problem: FALLBACK_MESSAGES.notConfigured }
-  return { client: createOpenAiClient({ model: s.model, apiKey: s.apiKey, timeoutMs: s.timeoutMs }), problem: null }
+  return { client: createOpenAiClient({ model: s.model, apiKey: s.apiKey, timeoutMs: s.timeoutMs, baseUrl: s.baseUrl, reasoningEffort: s.reasoningEffort }), problem: null }
 }
 
 let shared: { key: string, client: LlmClient | null, problem: string | null } | undefined
 
 /** One client per process for the same settings (LangChain clients are reusable). */
 function sharedClient(s: AiSettings) {
-  const key = `${s.provider}|${s.model}|${s.apiKey}|${s.timeoutMs}`
+  const key = `${s.provider}|${s.model}|${s.apiKey}|${s.timeoutMs}|${s.baseUrl}|${s.reasoningEffort}`
   if (shared?.key !== key) shared = { key, ...createLlmClient(s) }
   return shared
 }

@@ -27,7 +27,14 @@ export interface AiSettings {
   logFile: string | null
   /** Folder with the versioned prompt files (NUXT_PROMPTS_DIR). */
   promptsDir: string
+  /** Optional OpenAI-compatible endpoint (LLM_BASE_URL); '' = OpenAI itself. */
+  baseUrl: string
+  /** Optional reasoning effort for reasoning models (LLM_REASONING_EFFORT); '' = model default. */
+  reasoningEffort: ReasoningEffort
 }
+
+export type ReasoningEffort = '' | 'minimal' | 'low' | 'medium' | 'high'
+const EFFORTS: ReasoningEffort[] = ['minimal', 'low', 'medium', 'high']
 
 export const OVERALL_TIMEOUT_MS = 30_000
 export const PLACEHOLDER_KEY = 'your-api-key-here'
@@ -43,6 +50,8 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   dailyCostCapUsd: '2.00',
   logFile: 'logs/ai-calls.jsonl',
   promptsDir: 'prompts',
+  baseUrl: '',
+  reasoningEffort: '',
 }
 
 /** The settings the server uses (filled in at start-up). */
@@ -58,6 +67,8 @@ export interface RawAiSettings {
   dailyCostCapUsd?: unknown
   logFile?: unknown
   promptsDir?: unknown
+  baseUrl?: unknown
+  reasoningEffort?: unknown
 }
 
 const int = (v: unknown, min: number, max: number): number | null => {
@@ -106,15 +117,39 @@ export function parseAiSettings(raw: RawAiSettings, warn: (msg: string) => void 
   const logFile = str(raw.logFile)
   if (logFile) out.logFile = ['none', 'off', 'false'].includes(logFile.toLowerCase()) ? null : logFile
   if (str(raw.promptsDir)) out.promptsDir = str(raw.promptsDir)
+
+  const baseUrl = str(raw.baseUrl)
+  if (baseUrl) {
+    if (/^https?:\/\/[^\s]+$/i.test(baseUrl)) out.baseUrl = baseUrl
+    else warn('LLM_BASE_URL must be an http(s) address; using OpenAI')
+  }
+  const effort = str(raw.reasoningEffort).toLowerCase()
+  if (effort) {
+    if ((EFFORTS as string[]).includes(effort)) out.reasoningEffort = effort as ReasoningEffort
+    else warn('LLM_REASONING_EFFORT must be minimal, low, medium or high; using the model default')
+  }
   return out
 }
 
-/** For the command-line scripts: the same NUXT_ variables, read from the environment. */
+/**
+ * The AI settings may be given with the NUXT_ prefix (NUXT_LLM_API_KEY) or with the plain names the
+ * course uses (LLM_API_KEY, LLM_MODEL, LLM_PROVIDER, LLM_BASE_URL, LLM_REASONING_EFFORT). When both
+ * are set, the NUXT_ one wins. Empty values count as not set.
+ */
+export function llmEnv(env: NodeJS.ProcessEnv, name: 'PROVIDER' | 'MODEL' | 'API_KEY' | 'BASE_URL' | 'REASONING_EFFORT'): string | undefined {
+  // Empty values and the .env.example placeholder count as not set.
+  const pick = (v: string | undefined) => (v && v.trim() !== '' && v.trim() !== PLACEHOLDER_KEY ? v : undefined)
+  return pick(env[`NUXT_LLM_${name}`]) ?? pick(env[`LLM_${name}`])
+}
+
+/** For the command-line scripts: the same variables, read from the environment. */
 export function aiSettingsFromEnv(env: NodeJS.ProcessEnv = process.env, warn?: (msg: string) => void): AiSettings {
   return parseAiSettings({
-    provider: env.NUXT_LLM_PROVIDER,
-    model: env.NUXT_LLM_MODEL,
-    apiKey: env.NUXT_LLM_API_KEY,
+    provider: llmEnv(env, 'PROVIDER'),
+    model: llmEnv(env, 'MODEL'),
+    apiKey: llmEnv(env, 'API_KEY'),
+    baseUrl: llmEnv(env, 'BASE_URL'),
+    reasoningEffort: llmEnv(env, 'REASONING_EFFORT'),
     timeoutMs: env.NUXT_AI_TIMEOUT_MS,
     maxRetries: env.NUXT_AI_MAX_RETRIES,
     userLimitPerHour: env.NUXT_AI_USER_LIMIT_PER_HOUR,

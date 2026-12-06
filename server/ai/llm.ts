@@ -6,6 +6,7 @@
 // provider), 5xx (provider error) and network errors, with a growing pause (backoff), and never
 // past the overall deadline. A timeout, a rejected key or any other error is not retried.
 import { ChatOpenAI } from '@langchain/openai'
+import type { ReasoningEffort } from './settings'
 import { HumanMessage, SystemMessage, type AIMessage } from '@langchain/core/messages'
 import { explanationSchema, type Explanation } from '../../shared/ai'
 import { evidenceFromUserMessage } from './prompt'
@@ -129,9 +130,16 @@ export async function callWithRetries(client: LlmClient, system: string, user: s
 
 // ---- OpenAI ------------------------------------------------------------------------------------
 
-export function createOpenAiClient(opts: { model: string, apiKey: string, timeoutMs: number }): LlmClient {
+export function createOpenAiClient(opts: { model: string, apiKey: string, timeoutMs: number, baseUrl?: string, reasoningEffort?: ReasoningEffort }): LlmClient {
   // maxRetries 0: the retries are ours (above), so they follow our rules and our deadline.
-  const chat = new ChatOpenAI({ model: opts.model, apiKey: opts.apiKey, timeout: opts.timeoutMs, maxRetries: 0 })
+  const chat = new ChatOpenAI({
+    model: opts.model,
+    apiKey: opts.apiKey,
+    timeout: opts.timeoutMs,
+    maxRetries: 0,
+    ...(opts.baseUrl ? { configuration: { baseURL: opts.baseUrl } } : {}),
+    ...(opts.reasoningEffort ? { reasoning: { effort: opts.reasoningEffort } } : {}),
+  })
   const structured = chat.withStructuredOutput(explanationSchema, { name: 'cost_change_explanation', method: 'jsonSchema', strict: true, includeRaw: true })
   return {
     provider: 'openai',
