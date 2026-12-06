@@ -15,11 +15,13 @@ const NAV: Record<Role, { label: string, to: string }[]> = {
     { label: 'Decided', to: '/review/history' },
     { label: 'SAP exports', to: '/review/exports' },
     { label: 'Import issues', to: '/review/issues' },
+    { label: 'Product costs', to: '/procurement' },
   ],
-  procurement: [{ label: 'Procurement', to: ROLE_HOME.procurement }],
+  procurement: [{ label: 'Product costs', to: ROLE_HOME.procurement }],
   admin: [
     { label: 'Users', to: ROLE_HOME.admin },
     { label: 'Audit log', to: '/admin/audit' },
+    { label: 'Product costs', to: '/procurement' },
   ],
 }
 const links = computed(() => (user.value?.role ? NAV[user.value.role] : []))

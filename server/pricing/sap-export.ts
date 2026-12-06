@@ -55,11 +55,11 @@ export function sapPer(unit: number): string {
 
 const FORMULA_START = /^[=+\-@\t\r]/
 
-/** One CSV cell: formula-like text neutralised, then quoted when needed (or always for free text). */
+/** One CSV cell: formula-like text neutralised, then quoted when it contains ; , " or a line break (or always, for free text). */
 export function csvCell(value: string, alwaysQuote = false): string {
   let v = value
   if (FORMULA_START.test(v)) v = `'${v}`
-  return alwaysQuote || /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+  return alwaysQuote || /[;,"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 }
 
 export function sapExportRow(l: SapExportLine): string[] {
