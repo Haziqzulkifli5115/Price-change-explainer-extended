@@ -130,7 +130,7 @@ supplier wrote nothing as **No reason recorded**. Screenshot: `docs/screenshots/
 | PR-2 health, logs | `/api/health` (app + database), JSON logs with request id (`server/plugins/00.request-log.ts`), clean SIGTERM shutdown |
 | PR-3 data | PostgreSQL + Drizzle migrations (`server/db/migrations`), volume `pgdata`, NUMERIC money + currency, Malaysia date rule ([docs/time-zones.md](docs/time-zones.md)) |
 | PR-4 audit | `audit_log`, UPDATE/DELETE/TRUNCATE blocked by database triggers ([docs/audit-log.md](docs/audit-log.md)) |
-| PR-5 backup | `scripts/ops/backup.ps1`, `restore.ps1`, tested by `backup-restore-test.ps1` → [submission/backup-restore-test.md](submission/backup-restore-test.md) |
+| PR-5 backup | `scripts/ops/backup.ps1`, `restore.ps1`, tested by `backup-restore-test.ps1` → [submission/backup-restore-test.md](submission/backup-restore-test.md): PASSED, the newest submission and all row counts identical after restore |
 | PR-6 accounts | 4 roles, argon2id, httpOnly sameSite secure cookies, lockout + rate limit, admin page, no default password ([docs/auth.md](docs/auth.md)) |
 | PR-7 access | `requireRole` on every route, enforced by `tests/unit/route-guard.test.ts`; supplier data scoped on the server |
 | PR-8 workflow | pending → approved/rejected → effective on date; idempotency key + unique index; >30% flagged ([docs/review.md](docs/review.md)) |
@@ -140,7 +140,7 @@ supplier wrote nothing as **No reason recorded**. Screenshot: `docs/screenshots/
 | PR-12 AI controls | server only, timeout + retries, fallback, per-user limit, daily cost cap, versioned prompt, minimal fields, verifier, logged ([docs/ai.md](docs/ai.md)) |
 | PR-13 tests, CI | `npm test` (unit + integration, fake AI), GitHub Actions on every push |
 | PR-14 usability | Nuxt UI, labelled fields, keyboard, focus, plain errors, loading/empty/failure states, phone and desktop |
-| PR-15 capacity | `scripts/ops/load-test.mjs` → [submission/load-test.md](submission/load-test.md) |
+| PR-15 capacity | `scripts/ops/load-test.mjs` → [submission/load-test.md](submission/load-test.md): 20 users at once, 4,157 requests, 0 errors, p95 744 ms over all pages; the product page alone was 1,031 ms at p95 (just over target; next step: cache each product's comparison until the next import or approval) |
 | PR-16 runbook | [docs/runbook.md](docs/runbook.md) |
 | PR-17 data protection | [docs/data-protection.md](docs/data-protection.md) |
 
@@ -196,7 +196,7 @@ run with two models (gpt-6-luna and gpt-6-sol).
 - Rate limits are in memory (one app instance). The installer is designed, not built.
 
 ## Improvement plan
-**The prototype.** Build and test the Windows installer (PGlite + first-run pop-up); add a Playwright test of the
+**The prototype.** Cache each product's comparison until the next import or approval (the product page was just over 1 s at p95 under 20 users); build and test the Windows installer (PGlite + first-run pop-up); add a Playwright test of the
 whole journey in CI; move rate limits to the database for more than one instance; let procurement save and share
 an answer with its evidence; add email notifications through the company's mail server.
 

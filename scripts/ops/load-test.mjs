@@ -46,6 +46,20 @@ async function login() {
 
 const samples = new Map(journey.map(j => [j.name, []]))
 let errors = 0
+let resetRetries = 0
+
+// Like a browser: a GET on a reused keep-alive connection that the server closed at the same moment
+// (ECONNRESET) is retried once on a new connection. The number of retries is reported.
+async function get(url, opts) {
+  try {
+    return await fetch(url, opts)
+  }
+  catch (e) {
+    if (e.cause?.code !== 'ECONNRESET') throw e
+    resetRetries++
+    return await fetch(url, opts)
+  }
+}
 const errorKinds = new Map()
 
 async function virtualUser(cookie, until) {
@@ -54,7 +68,7 @@ async function virtualUser(cookie, until) {
       if (Date.now() >= until) return
       const t0 = performance.now()
       try {
-        const r = await fetch(base + step.path, { headers: { cookie, accept: step.path.startsWith('/api') ? 'application/json' : 'text/html' } })
+        const r = await get(base + step.path, { headers: { cookie, accept: step.path.startsWith('/api') ? 'application/json' : 'text/html' } })
         await r.arrayBuffer()
         const ms = performance.now() - t0
         if (!r.ok) {
@@ -65,7 +79,9 @@ async function virtualUser(cookie, until) {
       }
       catch (e) {
         errors++
-        errorKinds.set(`${step.name} -> ${e.message}`, (errorKinds.get(`${step.name} -> ${e.message}`) ?? 0) + 1)
+        // Node's fetch hides the reason in e.cause (e.g. ECONNRESET, UND_ERR_SOCKET)
+        const why = `${e.message}${e.cause ? ` (${e.cause.code ?? e.cause.message})` : ''}`
+        errorKinds.set(`${step.name} -> ${why}`, (errorKinds.get(`${step.name} -> ${why}`) ?? 0) + 1)
       }
     }
   }
@@ -77,6 +93,15 @@ const pct = (arr, p) => {
   return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)]
 }
 
+// Wait until the app reports healthy (e.g. right after `docker compose up -d`), at most 60 s.
+for (let i = 0; i < 60; i++) {
+  try {
+    const h = await fetch(`${base}/api/health`)
+    if (h.ok) break
+  }
+  catch { /* not up yet */ }
+  await new Promise(r => setTimeout(r, 1000))
+}
 const cookie = await login()
 // Warm-up: one pass so the first-load caching is not counted.
 for (const step of journey) await (await fetch(base + step.path, { headers: { cookie } })).arrayBuffer()
@@ -99,7 +124,7 @@ const md = `# Load test (PR-15)
 - Date: ${new Date().toISOString()} (UTC)
 - Target: ${base} (production build, \`docker compose up\`), ${users} users at once, ${elapsed.toFixed(0)} s
 - Tool: \`scripts/ops/load-test.mjs\` (plain Node.js fetch), each user repeats the journey below with no pause
-- Requests: ${all.length + errors} in total, ${(all.length / elapsed).toFixed(1)} per second, errors: ${errors}
+- Requests: ${all.length + errors} in total, ${(all.length / elapsed).toFixed(1)} per second, errors: ${errors} (connection resets retried once, as a browser does: ${resetRetries})
 - **All pages p95: ${p95all.toFixed(0)} ms (target under 1000 ms) -> ${verdict}**
 
 | Request | Count | p50 ms | p95 ms | max ms |
