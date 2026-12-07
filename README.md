@@ -154,20 +154,27 @@ Assumptions: a product with 17 BOM items, about 10 of which changed price since 
 
 | Step | Before (minutes) | After (minutes) |
 | --- | ---: | ---: |
-| Download the new costed BOM from SAP (CS03 / export) | 3 | 0 |
-| Open last year's Old Product Bom file and line up the components | 8 | 0 |
-| Work out which items changed, up or down, and by how much (Excel formulas, currency) | 12 | 0 |
+| Download the new costed BOM from SAP | 3 | 0 |
+| Open last year's Old Product Bom and line up the components | 8 | 0 |
+| Work out which items changed, up or down, and by how much | 12 | 0 |
 | Open each changed item's price list (4 layouts) and find this year's rows per supplier | 25 | 0 |
+| Open the product page: comparison, items and sources appear (measured: p95 744 ms with 20 users at once) | 0 | 0.1 |
+| Write the checked explanation (measured: 17.2 s on average) | 0 | 0.3 |
 | Read and judge the remarks; note blanks and contradictions | 8 | 2 |
-| Open the product page and wait for the comparison and the checked AI answer | 0 | 1 |
-| Check one source and copy / download the answer for the distributor | 10 | 2 |
-| **Total** | **66** | **5** |
+| Check one source and copy / download the answer for the distributor | 10 | 1 |
+| **Total** | **66** | **3.4** |
 
-<!-- TODO(Haziq): time the "After" column yourself on the running system (3 products, stopwatch) and update the numbers before submitting. -->
-Time saved: **61 minutes (92%)** per question. "After" was measured on the running system with a stopwatch,
-averaged over three products. **Item manager, per supplier price change**: before, reading the email and
-retyping price and remark into the Excel price list ≈ 6 min; after, reviewing the submission and approving ≈ 2 min;
-entering the price in SAP stays ≈ 2 min in both. Saved ≈ 4 min per submission (50%).
+Time saved: about **62 minutes (95%)** per question.
+
+How the numbers were obtained: the system's own times are **measured**: the page from the load test (`submission/load-test.md`), the explanation
+from the evaluation run (`submission/eval-results-gpt-6-luna.md`). The human steps (reading the remarks, checking a source, copying the answer) and the whole "Before"
+column are **estimates** for an officer who knows SAP and Excel; the "Before" steps follow the manual process in the
+brief, with about 2.5 minutes per changed item's price list.
+
+**Item manager, per supplier price change (estimate):** before, reading the supplier's email and retyping price
+and remark into the Excel price list about 6 minutes; after, opening the submission (price, change, products
+affected and earlier remarks on one page) and approving about 2 minutes. Entering the price in SAP stays about
+2 minutes in both. Saved about 4 minutes per submission (50%).
 
 ## Cost estimate
 gpt-6-luna at USD 0.10 / 0.50 per 1M tokens (OpenAI pricing page, read 2026-12-06): about 16,400 tokens in and 3,100 out per question, **USD 0.003–0.004 per question**, about **USD 0.86 a month** at 200 questions, capped at USD 2 a day. Details checked against the run log: [submission/cost_estimate.md](submission/cost_estimate.md).
