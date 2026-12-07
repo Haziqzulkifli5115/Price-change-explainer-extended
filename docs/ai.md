@@ -127,6 +127,6 @@ NUXT_AI_DAILY_COST_CAP_USD=2.00
   the verified answer, tokens, cost and latency (`--submissions`, `--date=YYYY-MM-DD`, `--fresh`).
 - `npm test` never calls a real AI: the tests use the fake provider.
 - Prices: `server/ai/model-prices.ts` (source https://developers.openai.com/api/docs/pricing, read
-  2026-12-06). `gpt-6-sol` is a TODO to fill in from that page.
+  2026-12-06/07): gpt-6-luna, gpt-5.6-luna (evaluation comparison) and gpt-6-sol (no access on the project).
 - A new prompt wording is a new file (`explain_v2.md`) and a new version in the log; it also starts a
   new cache.

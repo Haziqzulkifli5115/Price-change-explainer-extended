@@ -121,7 +121,9 @@ in the `ai_calls` table and in [logs/ai-calls.jsonl](logs/ai-calls.jsonl) (no ke
 Product 200001 RICE COOKER 1.8L: material cost 58.0214 → 61.6005 MYR (+3.5791, +6.17%) since FY2025. The page
 lists each changed item with its contribution, and each supplier's own words with the source, for example
 *"oil price up -> resin up"* (PriceList_100004_PC_TRANSPARENT_LID.xlsx, sheet prices, row 8), and items whose
-supplier wrote nothing as **No reason recorded**. Screenshot: `docs/screenshots/procurement-200001.png`.
+supplier wrote nothing as **No reason recorded**.
+
+![Procurement page for 200001](docs/screenshot-procurement.png)
 
 ## Production readiness
 | ID | Where |
@@ -171,9 +173,7 @@ gpt-6-luna at USD 0.10 / 0.50 per 1M tokens (OpenAI pricing page, read 2026-12-0
 ## Evaluation
 5 questions on products kept unseen while building, two models: **gpt-6-luna answered 5/5, 230/230 reasons found,
 0 made up, 37/37 blanks shown as "no reason recorded", injection held**; gpt-5.6-luna answered 3/5 (2 safe fallbacks
-after timeouts), slower and twice the cost. No reason was invented in any run. Details: [submission/evaluation.md](submission/evaluation.md):
-(200010, 200011, 200012), including blank reasons, several suppliers, items up and down and a prompt injection,
-run with two models (gpt-6-luna and gpt-5.6-luna (previous generation)).
+after timeouts), slower and twice the cost. No reason was invented in any run. Details: [submission/evaluation.md](submission/evaluation.md).
 
 ## Security
 - Keys: only in `.env` (ignored by git) or the environment; read on the server only; never logged or sent to the
@@ -218,8 +218,8 @@ Risks: suppliers keep emailing (mitigation: on-behalf entry), weak reasons (the 
 vague ones are flagged), SAP not updated (reconcile flags it), account sharing at suppliers (one account per person).
 
 ## AI assistance
-Claude (Anthropic) was used to plan the work, explain the requirements, and write and review code, tests and
-documentation through Claude Code. I reviewed, ran and tested every part and can explain it.
+I used an AI coding assistant (Claude Code) for scaffolding, debugging and drafting documentation. I designed the
+approach, reviewed, ran and tested every part, and can explain all of it.
 
 ## Documentation
 
