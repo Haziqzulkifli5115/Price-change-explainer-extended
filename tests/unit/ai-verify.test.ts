@@ -57,7 +57,7 @@ describe('verifier', () => {
   })
 
   it('rejects a blank reason that is given a theme or is not unexplained', () => {
-    expectProblem(edit(a => a.themes[0]!.fact_ids.push('E4')), /E4 has reason_quality blank .* must not be in any theme/)
+    expectProblem(edit(a => a.themes[0]!.fact_ids.push('E4')), /E4 has reason_quality blank .* must not be in a reason theme/)
     expectProblem(edit(a => (a.unexplained_fact_ids = ['E2'])), /E4 has reason_quality blank, so it must be in unexplained_fact_ids/)
   })
 

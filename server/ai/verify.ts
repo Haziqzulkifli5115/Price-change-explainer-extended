@@ -100,7 +100,9 @@ export function verifyExplanation(output: unknown, input: AiInput): VerifyResult
     text(`${where} theme name`, t.theme, LIMITS.themeChars)
     text(`${where} explanation`, t.explanation, LIMITS.explanationChars)
     if (t.fact_ids.length === 0) problems.push(`${where} lists no fact ids`)
-    for (const id of t.fact_ids) if (exists(id, where)) inTheme.add(id)
+    // A theme named "No reason recorded" may group the facts without a reason; it gives them no reason.
+    const noReasonTheme = /\bno (recorded )?reasons?\b|\bunexplained\b|\bwithout (a )?reasons?\b|\bmissing reasons?\b|\bnot (recorded|given)\b|\bblank\b/i.test(t.theme)
+    for (const id of t.fact_ids) if (exists(id, where) && !noReasonTheme) inTheme.add(id)
   })
 
   // 2 + 3. Items and quotes.
@@ -135,7 +137,7 @@ export function verifyExplanation(output: unknown, input: AiInput): VerifyResult
   for (const f of ev.facts) {
     if (!('reason_quality' in f) || f.reason_quality !== 'blank') continue
     if (!unexplained.has(f.id)) problems.push(`${f.id} has reason_quality blank, so it must be in unexplained_fact_ids`)
-    if (inTheme.has(f.id)) problems.push(`${f.id} has reason_quality blank (no reason recorded), so it must not be in any theme`)
+    if (inTheme.has(f.id)) problems.push(`${f.id} has reason_quality blank (no reason recorded), so it must not be in a reason theme (only in one named \"No reason recorded\")`)
   }
 
   // 5. Coverage of every changed line.

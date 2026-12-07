@@ -49,7 +49,7 @@ lint, typecheck, tests and build on Node 20 and 24 with a PostgreSQL service on 
 | --- | --- |
 | `npm run cost -- 200001` | FY2025 vs current comparison table in the terminal |
 | `npm run ai:smoke -- 200001` | one real AI explanation, with tokens, cost and latency |
-| `npm run eval` / `npm run eval -- --model=gpt-6-sol` | AI evaluation on the unseen products (tests/eval) |
+| `npm run eval` / `npm run eval -- --model=gpt-5.6-luna` | AI evaluation on the unseen products (tests/eval) |
 | `npm run make-sample` | rebuilds `sample_data/` from the legacy folders (products 200001, 200004, 200009) |
 | `npm run load-test` | 20 users at once against a running build (scripts/ops/load-test.mjs) |
 | `npm run backup`, `npm run backup:test` | database backup / tested restore (scripts/ops/) |

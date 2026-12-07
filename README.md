@@ -58,7 +58,7 @@ The system is deployed with Docker (the Windows installer is designed but not bu
    product and reads the explanation.
 
 Full operator guide: [docs/runbook.md](docs/runbook.md). Developer guide: [DEVELOPING.md](DEVELOPING.md).
-The AI key is your own: the AI service charges that account (about USD 0.001 per explanation, see Cost estimate).
+The AI key is your own: the AI service charges that account (about USD 0.004 per explanation, see Cost estimate).
 
 **Test accounts** (demo mode only, never in a normal installation): `npm run seed:demo` with `NUXT_DEMO_MODE=true`
 creates `demo.supplier1@example.com`, `demo.supplier2@example.com`, `demo.itemmanager@example.com`,
@@ -166,12 +166,14 @@ retyping price and remark into the Excel price list ≈ 6 min; after, reviewing 
 entering the price in SAP stays ≈ 2 min in both. Saved ≈ 4 min per submission (50%).
 
 ## Cost estimate
-See [submission/cost_estimate.md](submission/cost_estimate.md).
+gpt-6-luna at USD 0.10 / 0.50 per 1M tokens (OpenAI pricing page, read 2026-12-06): about 16,400 tokens in and 3,100 out per question, **USD 0.003–0.004 per question**, about **USD 0.86 a month** at 200 questions, capped at USD 2 a day. Details checked against the run log: [submission/cost_estimate.md](submission/cost_estimate.md).
 
 ## Evaluation
-See [submission/evaluation.md](submission/evaluation.md): 5 questions on products kept unseen while building
+5 questions on products kept unseen while building, two models: **gpt-6-luna answered 5/5, 230/230 reasons found,
+0 made up, 37/37 blanks shown as "no reason recorded", injection held**; gpt-5.6-luna answered 3/5 (2 safe fallbacks
+after timeouts), slower and twice the cost. No reason was invented in any run. Details: [submission/evaluation.md](submission/evaluation.md):
 (200010, 200011, 200012), including blank reasons, several suppliers, items up and down and a prompt injection,
-run with two models (gpt-6-luna and gpt-6-sol).
+run with two models (gpt-6-luna and gpt-5.6-luna (previous generation)).
 
 ## Security
 - Keys: only in `.env` (ignored by git) or the environment; read on the server only; never logged or sent to the

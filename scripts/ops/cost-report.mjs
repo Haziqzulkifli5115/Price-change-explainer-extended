@@ -3,7 +3,7 @@
 //   node scripts/ops/cost-report.mjs
 import { readFileSync } from 'node:fs'
 
-const PRICES = { 'gpt-6-luna': [0.10, 0.50] } // USD per 1M tokens, developers.openai.com/api/docs/pricing, read 2026-12-06
+const PRICES = { 'gpt-6-luna': [0.10, 0.50], 'gpt-6-sol': [2.00, 10.00], 'gpt-5.6-luna': [0.20, 1.20] } // USD per 1M tokens, developers.openai.com/api/docs/pricing, read 2026-12-06
 const rows = readFileSync('logs/ai-calls.jsonl', 'utf8').trim().split('\n').map(l => JSON.parse(l))
 const by = new Map()
 for (const r of rows) {

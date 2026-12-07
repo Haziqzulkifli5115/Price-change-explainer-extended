@@ -128,6 +128,18 @@ export async function callWithRetries(client: LlmClient, system: string, user: s
   }
 }
 
+/**
+ * Removes NUL and other control characters a model sometimes emits inside JSON strings (seen with
+ * gpt-5.6-luna: "-\u0000>"). They are invisible, would make an exact quote fail, and PostgreSQL refuses
+ * \u0000 in jsonb. Tabs and new lines are kept.
+ */
+export function stripControl<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '') as T
+  if (Array.isArray(value)) return value.map(v => stripControl(v)) as T
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, stripControl(v)])) as T
+  return value
+}
+
 // ---- OpenAI ------------------------------------------------------------------------------------
 
 export function createOpenAiClient(opts: { model: string, apiKey: string, timeoutMs: number, baseUrl?: string, reasoningEffort?: ReasoningEffort }): LlmClient {
@@ -148,7 +160,7 @@ export function createOpenAiClient(opts: { model: string, apiKey: string, timeou
       const r = await structured.invoke([new SystemMessage(system), new HumanMessage(user)], { signal })
       const usage = (r.raw as AIMessage).usage_metadata
       return {
-        output: r.parsed ?? null,
+        output: stripControl(r.parsed ?? null),
         parseError: r.parsed ? null : 'the answer was not JSON matching the required schema',
         inputTokens: usage?.input_tokens ?? 0,
         outputTokens: usage?.output_tokens ?? 0,

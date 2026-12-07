@@ -43,7 +43,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   provider: 'openai',
   model: 'gpt-6-luna',
   apiKey: '',
-  timeoutMs: 20_000,
+  timeoutMs: 25_000,
   maxRetries: 2,
   overallTimeoutMs: OVERALL_TIMEOUT_MS,
   userLimitPerHour: 20,

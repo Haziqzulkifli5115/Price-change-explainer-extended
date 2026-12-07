@@ -20,9 +20,8 @@ export const PRICING_SOURCE = 'https://developers.openai.com/api/docs/pricing'
 
 export const MODEL_PRICES: readonly ModelPrice[] = [
   { model: 'gpt-6-luna', inputPerMillionUsd: '0.10', outputPerMillionUsd: '0.50', source: PRICING_SOURCE, read: '2026-12-06' },
-  // TODO(owner): fill in gpt-6-sol from the pricing page above, with the date you read it.
-  // Until then it is counted at UNKNOWN_MODEL_PRICE (safe for the cost cap).
-  { model: 'gpt-6-sol', inputPerMillionUsd: null, outputPerMillionUsd: null, source: PRICING_SOURCE, read: null },
+  { model: 'gpt-5.6-luna', inputPerMillionUsd: '0.20', outputPerMillionUsd: '1.20', source: PRICING_SOURCE, read: '2026-12-07' },
+  { model: 'gpt-6-sol', inputPerMillionUsd: '2.00', outputPerMillionUsd: '10.00', source: PRICING_SOURCE, read: '2026-12-07' },
 ]
 
 /** Deliberately high, so an unknown model reaches the daily cap early instead of overspending. */

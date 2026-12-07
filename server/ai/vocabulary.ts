@@ -8,7 +8,8 @@
 // exact), never in the summary, a theme, an explanation, a comment or a warning.
 //
 // So the AI can say "suppliers cite higher resin and steel costs" (category words), but a remark's
-// own claims ("inflation", "CEO", "approved by ...") can only be shown as the supplier's quoted words.
+// own claims ("CEO", "ignore ... instructions") can only be shown as the supplier's quoted words.
+// ("inflation" is allowed: real suppliers give it as a reason, e.g. "inflation adjustment".)
 // Words that appear in no remark are not restricted by this rule (the other checks still apply).
 
 /** Everyday English words that carry no claim of their own. */
@@ -23,6 +24,16 @@ what when where whether which while who whom why will with within without would 
 two three several new old last next this year years month months week quarter period time again
 said says say given gives give cite cites cited state states stated mention mentions mentioned
 see shown show shows listed list lists note notes noted reason reasons recorded record no none
+across overall general generally various multiple main mainly primary key major minor main driver
+drivers drive driven due cause causes caused result results resulted lead leads led contribute
+contributes contributed contribution effect effects impact impacts affected affect related relating
+regarding based attribute attributes attributed attributing despite although however whereas
+together combined total totals mixed others another first second third most least largest smallest
+whole entire part partly some any every each several number numbers range across board
+better worse fluctuation fluctuations fluctuate volatility tension tensions disruption disruptions
+shared share sharing split buyer buyers hold held issue issues passed pass passing quote quotes quoted
+email emails chasing chase revert reverted inflation inflationary us usd eur cny myr rmb lme alu
+apr qtr min
 `
 
 /** Category words for price changes: the themes the prompt asks for and the usual cost drivers. */

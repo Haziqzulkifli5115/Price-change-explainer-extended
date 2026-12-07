@@ -32,7 +32,7 @@ export default defineNuxtConfig({
     llmApiKey: '', // NUXT_LLM_API_KEY (the plain LLM_API_KEY is accepted too, see server/ai/settings.ts)
     llmBaseUrl: '', // NUXT_LLM_BASE_URL or LLM_BASE_URL: optional OpenAI-compatible endpoint
     llmReasoningEffort: '', // NUXT_LLM_REASONING_EFFORT or LLM_REASONING_EFFORT: minimal/low/medium/high
-    aiTimeoutMs: 20000, // NUXT_AI_TIMEOUT_MS: per AI call
+    aiTimeoutMs: 25000, // NUXT_AI_TIMEOUT_MS: per AI call
     aiMaxRetries: 2, // NUXT_AI_MAX_RETRIES: only on 429 / 5xx / network errors
     aiUserLimitPerHour: 20, // NUXT_AI_USER_LIMIT_PER_HOUR
     aiDailyCostCapUsd: '2.00', // NUXT_AI_DAILY_COST_CAP_USD (Malaysia day)

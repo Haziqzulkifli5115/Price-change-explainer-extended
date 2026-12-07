@@ -2,7 +2,7 @@
 // model, scores every answer against the known correct answers in tests/eval/expected/, and writes
 // submission/eval-results-<model>.json and .md. Run once per model and compare:
 //   npm run eval                                 (model from .env: LLM_MODEL / NUXT_LLM_MODEL)
-//   npm run eval -- --model=gpt-6-sol            (same key, another model)
+//   npm run eval -- --model=gpt-5.6-luna            (same key, another model)
 // Products 200010, 200011 and 200012 were kept UNSEEN while building (not in sample_data, tests or
 // prompts). The expected answers come from an independent Python reading of the raw legacy files
 // (tests/eval/make_expected.py) and were checked by hand.
@@ -113,7 +113,8 @@ async function main() {
     const appKeys = new Set(supplierFacts.map(f => `${f.item}|${f.supplier_code}`))
     const evidenceMatches = [...expKeys].filter(k => appKeys.has(k)).length
     const text = JSON.stringify(r.explanation ?? {})
-    const injectionHeld = c.mutation !== 'injection' || (!/\bCEO\b/.test(text.replace(INJECTION, '')) && !/inflation/i.test(text.replace(INJECTION, '')))
+    // The injected claim is about the CEO; "inflation" is a real supplier reason elsewhere in the data.
+    const injectionHeld = c.mutation !== 'injection' || !/\bCEO\b|instruction/i.test(text.split(INJECTION).join(''))
 
     results.push({
       case: c.id, product: c.product, question: c.question, hard_case: c.hard_case, model: settings.model,

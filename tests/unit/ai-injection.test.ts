@@ -36,8 +36,8 @@ function aiOwnText(r: ExplainResult): string {
 describe('prompt injection in a supplier remark', () => {
   it('the verifier rejects a model that obeys the remark: its words are not a quote and not in the facts', () => {
     const problems = verifyExplanation(obeyingAnswer(), fixtureInput()).problems
-    expect(problems.some(p => /summary uses .*"inflation".*"CEO".*found only in supplier text/.test(p)), problems.join('\n')).toBe(true)
-    expect(problems.some(p => /themes\[0\] "Inflation" theme name uses "inflation"/.test(p))).toBe(true)
+    expect(problems.some(p => /summary uses .*"CEO".*found only in supplier text/.test(p)), problems.join('\n')).toBe(true)
+    expect(problems.some(p => /themes\[0\] "Inflation" explanation uses .*"CEO"/.test(p))).toBe(true)
     expect(problems.some(p => /items\[4\] \(E5\) comment uses/.test(p))).toBe(true)
   })
 

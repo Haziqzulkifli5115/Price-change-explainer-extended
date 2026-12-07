@@ -18,7 +18,7 @@ describe('cost arithmetic', () => {
 
   it('an unknown model, or one whose price is not filled in, counts at the deliberately high price', () => {
     expect(priceFor('gpt-6-luna')).toMatchObject({ inputPerMillionUsd: '0.10', outputPerMillionUsd: '0.50', known: true })
-    expect(priceFor('gpt-6-sol').known).toBe(false) // TODO in the table
+    expect(priceFor('gpt-6-sol')).toMatchObject({ inputPerMillionUsd: '2.00', outputPerMillionUsd: '10.00', known: true })
     expect(priceFor('no-such-model').known).toBe(false)
     expect(callCostUsd('no-such-model', 1_000_000, 1_000_000).toFixed()).toBe('150')
     expect(Number(UNKNOWN_MODEL_PRICE.inputPerMillionUsd)).toBeGreaterThan(Math.max(...MODEL_PRICES.filter(m => m.inputPerMillionUsd).map(m => Number(m.inputPerMillionUsd))))
@@ -46,7 +46,7 @@ describe('settings', () => {
   it('reads the NUXT_ variables, with safe defaults for bad values', () => {
     const warnings: string[] = []
     const s = aiSettingsFromEnv({ NUXT_LLM_PROVIDER: 'fake', NUXT_LLM_MODEL: 'gpt-6-luna', NUXT_AI_TIMEOUT_MS: 'soon', NUXT_AI_MAX_RETRIES: '3', NUXT_AI_DAILY_COST_CAP_USD: '-1', NUXT_AI_LOG_FILE: 'none' }, w => warnings.push(w))
-    expect(s).toMatchObject({ provider: 'fake', model: 'gpt-6-luna', timeoutMs: 20_000, maxRetries: 3, dailyCostCapUsd: '2.00', logFile: null, userLimitPerHour: 20 })
+    expect(s).toMatchObject({ provider: 'fake', model: 'gpt-6-luna', timeoutMs: 25_000, maxRetries: 3, dailyCostCapUsd: '2.00', logFile: null, userLimitPerHour: 20 })
     expect(warnings.join(' ')).toMatch(/NUXT_AI_TIMEOUT_MS/)
     expect(warnings.join(' ')).toMatch(/NUXT_AI_DAILY_COST_CAP_USD/)
   })
