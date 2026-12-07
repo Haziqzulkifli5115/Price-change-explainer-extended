@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Production image: build with `nuxt build`, run the self-contained Nitro server as a non-root user.
-# Node.js 24 (LTS). The app supports Node.js >= 20 (see package.json "engines").
+# Node.js 24 (LTS), the version the app is built and tested with (package.json "engines").
 
 ARG NODE_VERSION=24
 

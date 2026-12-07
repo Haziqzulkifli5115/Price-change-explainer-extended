@@ -5,7 +5,7 @@ For developers. Users run the Docker deployment (docs/runbook.md); the Windows i
 
 ## Versions
 
-Node.js **24** (20 or later works; CI tests 20 and 24), npm 10+, Docker Desktop (PostgreSQL 16 runs in it),
+Node.js **24** (LTS; CI runs on 24), npm 10+, Docker Desktop (PostgreSQL 16 runs in it),
 Git. Windows PowerShell commands below.
 
 ## Get the code and run it from source
@@ -41,7 +41,7 @@ npm test
 `npm test` needs the database container running (integration tests create their own temporary databases)
 and **never calls the real AI** (a scripted fake model is used), so it costs nothing. The all-products SAP
 reproduction test runs only when the legacy folders are set in `.env`. CI (`.github/workflows/ci.yml`) runs
-lint, typecheck, tests and build on Node 20 and 24 with a PostgreSQL service on every push.
+lint, typecheck, tests and build on Node 24 with a PostgreSQL service on every push.
 
 ## Other scripts
 
