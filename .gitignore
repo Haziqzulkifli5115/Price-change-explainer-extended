@@ -29,6 +29,9 @@ backups/
 # --- Legacy system data and image: never commit ---
 exports/
 company_files/
+# ...but not the app's own code folders that happen to share the name
+!server/api/review/exports/
+!app/pages/review/exports/
 legacy-sap-image.tar
 
 # --- Logs (logs/ai-calls.jsonl is the committed AI run log: no keys, no personal data) ---
