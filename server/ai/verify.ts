@@ -137,7 +137,7 @@ export function verifyExplanation(output: unknown, input: AiInput): VerifyResult
   for (const f of ev.facts) {
     if (!('reason_quality' in f) || f.reason_quality !== 'blank') continue
     if (!unexplained.has(f.id)) problems.push(`${f.id} has reason_quality blank, so it must be in unexplained_fact_ids`)
-    if (inTheme.has(f.id)) problems.push(`${f.id} has reason_quality blank (no reason recorded), so it must not be in a reason theme (only in one named \"No reason recorded\")`)
+    if (inTheme.has(f.id)) problems.push(`${f.id} has reason_quality blank (no reason recorded), so it must not be in a reason theme (only in one named "No reason recorded")`)
   }
 
   // 5. Coverage of every changed line.

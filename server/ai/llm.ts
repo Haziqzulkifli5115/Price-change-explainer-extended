@@ -134,6 +134,7 @@ export async function callWithRetries(client: LlmClient, system: string, user: s
  * \u0000 in jsonb. Tabs and new lines are kept.
  */
 export function stripControl<T>(value: T): T {
+  // eslint-disable-next-line no-control-regex -- removing control characters is the point
   if (typeof value === 'string') return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '') as T
   if (Array.isArray(value)) return value.map(v => stripControl(v)) as T
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, stripControl(v)])) as T
