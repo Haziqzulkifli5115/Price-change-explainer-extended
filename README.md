@@ -45,7 +45,9 @@ stands in for it), cloud hosting (Docker on one machine).
 ## Demo video
 <!-- Upload the video by dragging the .mp4 (under 10 MB, max 3 minutes) into a GitHub issue or the README
 editor, then paste the link it gives on its own line here. -->
-VIDEO LINK HERE
+https://github.com/user-attachments/assets/c0ddc08d-cfad-4d34-b557-f39999a2d8f2
+
+
 
 ## Install and use
 The system is deployed with Docker (the Windows installer is designed but not built, see above):
